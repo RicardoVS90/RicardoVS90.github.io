@@ -101,6 +101,23 @@ footer a{color:var(--gold2)}
   .books{grid-template-columns:repeat(2,1fr);gap:16px}
   .search{flex:1 1 100%}
 }
+
+/* Radio Nuevo Tiempo */
+.radio{position:fixed;right:16px;bottom:16px;z-index:20;display:flex;align-items:center;gap:10px;
+  background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 6px;
+  box-shadow:0 10px 28px rgba(20,33,61,.22);font-size:14px;max-width:calc(100vw - 32px)}
+.radio .logo{width:52px;height:52px;object-fit:contain;flex:none}
+.radio .logo.sin{border-radius:50%;background:var(--navy)}
+.radio .logo.sin{display:grid;place-items:center;font-size:22px}
+.radio .txt{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.radio .txt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.radio .txt small{color:var(--muted);display:flex;align-items:center;gap:6px}
+.radio .vivo{width:8px;height:8px;border-radius:50%;background:#c9c0aa}
+.radio.sonando .vivo{background:#e23b3b;animation:lat 1.2s infinite}
+@keyframes lat{50%{opacity:.3}}
+.radio button{width:40px;height:40px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:16px;cursor:pointer;flex:none}
+.radio button:disabled{opacity:.6;cursor:wait}
+footer{padding-bottom:96px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -134,6 +151,13 @@ footer a{color:var(--gold2)}
   </div>
 </footer>
 
+
+<div class="radio" id="radio" hidden>
+  <img class="logo" id="radioLogo" src="data:image/webp;base64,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" alt="Nuevo Tiempo">
+  <div class="txt"><b id="radioNombre">Radio Nuevo Tiempo</b><small><span class="vivo"></span><span id="radioEstado">97.9 FM · En vivo</span></small></div>
+  <button id="radioBtn" aria-label="Escuchar la radio">▶</button>
+  <audio id="radioAudio" preload="none"></audio>
+</div>
 <script>
 /* ================================================================
    CATÁLOGO — para agregar un proyecto nuevo, copiá un bloque
@@ -262,11 +286,54 @@ function filtrar(){
   $("#vacio").style.display = total ? "none" : "block";
 }
 
+
+/* Radio: usa la misma configuración que BookTube7 (booktube7-biblioteca/index.json → "radio").
+   Prueba cada dirección de "stream" en orden; si ninguna suena, avisa en la misma página. */
+const RADIO_RESPALDO = {nombre:"Nuevo Tiempo Paraguay", pagina:"https://www.nuevotiempo.org/en-vivo-radio-paraguay/",
+  stream:["https://streamradio.novotempo.com/CDN-RADIO-ES/smil:rntAsuncionPY.smil/playlist.m3u8",
+          "https://streamradio.novotempo.com/CDN-RADIO-ES/smil:rntAsuncionPY.smil/chunklist_b64000_slspa.m3u8"]};
+function iniciarRadio(cfg){
+  cfg = (cfg && (cfg.stream||cfg.pagina)) ? cfg : RADIO_RESPALDO;
+  const caja=$("#radio"), btn=$("#radioBtn"), audio=$("#radioAudio"), estado=$("#radioEstado"), logo=$("#radioLogo");
+  $("#radioNombre").textContent = cfg.nombre || "Radio Nuevo Tiempo";
+  const FREC = cfg.frecuencia || "97.9 FM";
+  estado.textContent = FREC + " · En vivo";
+  const sinLogo = ()=>{ const d=document.createElement("div"); d.className="logo sin"; d.textContent="📻"; logo.replaceWith(d); };
+  if (logo.complete && !logo.naturalWidth) sinLogo(); else logo.onerror = sinLogo;
+  caja.hidden = false;
+  let hls=null, sonando=false;
+  const fuentes = (cfg.stream||[]).filter(Boolean);
+  const nativo = !!audio.canPlayType("application/vnd.apple.mpegurl");
+  function cargarHls(){ return window.Hls ? Promise.resolve() : new Promise((ok,mal)=>{
+    const s=document.createElement("script"); s.src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js";
+    s.onload=ok; s.onerror=mal; document.head.appendChild(s); }); }
+  function parar(){ audio.pause(); if(hls){hls.destroy();hls=null;} audio.removeAttribute("src"); audio.load();
+    sonando=false; caja.classList.remove("sonando"); btn.textContent="▶"; btn.setAttribute("aria-label","Escuchar la radio"); estado.textContent=FREC+" · En vivo"; btn.disabled=false; }
+  function probar(url){ return new Promise((ok,mal)=>{
+    const fin=(e)=>{ clearTimeout(t); audio.onplaying=null; audio.onerror=null; e?mal(e):ok(); };
+    const t=setTimeout(()=>fin(new Error("tiempo")),12000);
+    audio.onplaying=()=>fin(); audio.onerror=()=>fin(new Error("error"));
+    if(nativo || !window.Hls || !Hls.isSupported()){ audio.src=url; audio.play().catch(fin); }
+    else { hls=new Hls(); hls.on(Hls.Events.ERROR,(_,d)=>{ if(d.fatal) fin(new Error("hls")); });
+      hls.loadSource(url); hls.attachMedia(audio); audio.play().catch(()=>{}); }
+  }); }
+  async function escuchar(){
+    btn.disabled=true; estado.textContent="Conectando…";
+    if(!nativo){ try{ await cargarHls(); }catch(e){} }
+    for(const url of fuentes){
+      try{ await probar(url); sonando=true; caja.classList.add("sonando"); btn.textContent="❚❚";
+        btn.setAttribute("aria-label","Pausar la radio"); estado.textContent=FREC+" · Sonando"; btn.disabled=false; return; }
+      catch(e){ if(hls){hls.destroy();hls=null;} }
+    }
+    parar(); estado.textContent="Sin conexión · tocá ▶ otra vez";
+  }
+  btn.onclick = ()=> sonando ? parar() : escuchar();
+}
 fetch(BIBLIOTECA + "index.json", {cache:"no-cache"})
   .then(r=>r.ok ? r.json() : Promise.reject())
-  .then(d=>(d.libros||[]).filter(b=>b.autor==="Ricardo Vera"))
-  .then(l=>render(l.length ? l : LIBROS_RESPALDO))
-  .catch(()=>render(LIBROS_RESPALDO));
+  .then(d=>{ const l=(d.libros||[]).filter(b=>b.autor==="Ricardo Vera");
+             render(l.length ? l : LIBROS_RESPALDO); iniciarRadio(d.radio); })
+  .catch(()=>{ render(LIBROS_RESPALDO); iniciarRadio(null); });
 </script>
 </body>
 </html>
