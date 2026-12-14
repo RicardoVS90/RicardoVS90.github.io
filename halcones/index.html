@@ -104,6 +104,70 @@ blockquote small{display:block;font-weight:700;font-size:12px;letter-spacing:.06
 .seguinos .s .sello2 img{width:100%;height:100%}
 .seguinos .s b{display:block;font-family:Georgia,serif;font-size:18px;margin-bottom:8px}
 
+/* ===== Animaciones y dinámicos ===== */
+header{position:relative;overflow:hidden}
+header .wrap{position:relative;z-index:2}
+#chispas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.halcon{position:absolute;z-index:3;top:18%;left:110%;width:120px;pointer-events:none;
+  animation:vuelo 6.5s cubic-bezier(.45,.05,.55,.95) .6s 1 forwards;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.halcon .ala{transform-origin:50% 60%;animation:aleteo .45s ease-in-out infinite alternate}
+@keyframes vuelo{0%{left:110%;top:30%;transform:scale(.7)}45%{top:12%;transform:scale(1)}100%{left:-20%;top:22%;transform:scale(.8)}}
+@keyframes aleteo{from{transform:scaleY(1)}to{transform:scaleY(-.55)}}
+.sello{animation:planeo 5s ease-in-out infinite}
+@keyframes planeo{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-8px) rotate(1.5deg)}}
+
+.cuenta{display:inline-flex;align-items:center;gap:12px;margin-top:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+  border-radius:14px;padding:8px 14px;backdrop-filter:blur(4px)}
+.cuenta small{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.cuenta .num{display:flex;gap:8px}
+.cuenta .num span{display:flex;flex-direction:column;align-items:center;min-width:40px}
+.cuenta .num b{font-family:Georgia,serif;font-size:24px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+.cuenta .num i{font-style:normal;font-size:11px;color:#c7cee0}
+.cuenta.ahora{background:rgba(224,167,46,.22);border-color:rgba(224,167,46,.6)}
+.cuenta.ahora .vivo{width:10px;height:10px;border-radius:50%;background:#e23b3b;animation:lat 1.2s infinite}
+@keyframes lat{50%{opacity:.25}}
+
+.revelar{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.revelar.visible{opacity:1;transform:none}
+
+.edadbox{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.edadbox label{font-weight:700;display:block;margin-bottom:6px}
+.edadval{font-family:Georgia,serif;font-size:56px;line-height:1;color:var(--navy)}
+.edadval small{font-size:20px;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--gold);height:28px;margin-top:10px}
+.marcas{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.resultado{display:flex;align-items:center;gap:18px;border-radius:18px;padding:18px;color:#fff;min-height:150px;transition:background .4s ease}
+.resultado.aven{background:linear-gradient(135deg,var(--aven),#0a4f86)}
+.resultado.conq{background:linear-gradient(135deg,var(--conq),#7d1712)}
+.resultado.otro{background:linear-gradient(135deg,var(--navy),var(--navy2))}
+.resultado img{width:84px;height:84px;object-fit:contain;background:#fff;border-radius:18px;padding:6px;flex:none}
+.resultado .emoji{width:84px;height:84px;display:grid;place-items:center;font-size:46px;background:rgba(255,255,255,.12);border-radius:18px;flex:none}
+.resultado small{font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.85;font-weight:700}
+.resultado h3{font-size:26px;margin:2px 0 4px}
+.resultado p{margin:0;font-size:15px;opacity:.92}
+.pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.92);opacity:.4}to{transform:none;opacity:1}}
+@media (max-width:680px){.edadbox{grid-template-columns:1fr}}
+
+.flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.flip{perspective:900px;height:150px;cursor:pointer;border:0;background:none;padding:0;font:inherit;text-align:center}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .cara{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:8px;padding:14px;border:1px solid var(--line)}
+.flip .frente{background:#fff}
+.flip .frente span{font-size:40px}
+.flip .frente b{font-size:16px;color:var(--ink)}
+.flip .frente i{font-style:normal;font-size:12px;color:var(--muted)}
+.flip .dorso{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;transform:rotateY(180deg);font-size:14px;line-height:1.45;border-color:transparent}
+.flip:hover .frente{border-color:var(--gold)}
+
+@media (prefers-reduced-motion:reduce){
+  .halcon{display:none}.sello{animation:none}#chispas{display:none}
+  .revelar{opacity:1;transform:none;transition:none}
+  .flip .in{transition:none}.pop{animation:none}.cuenta.ahora .vivo{animation:none}
+}
+
 footer{margin-top:56px;background:var(--navy);color:#c7cee0;padding:28px 0;font-size:14px}
 footer a{color:var(--gold2)}
 @media (max-width:560px){.hero{gap:20px}.sello{width:140px;height:140px}}
@@ -112,6 +176,16 @@ footer a{color:var(--gold2)}
 <body>
 
 <header>
+<canvas id="chispas" aria-hidden="true"></canvas>
+<svg class="halcon" viewBox="0 0 120 60" aria-hidden="true">
+  <g fill="#2a1a10">
+    <path class="ala" d="M58 30 C42 10 22 6 2 12 C20 16 34 22 46 34 Z"/>
+    <path class="ala" d="M62 30 C78 10 98 6 118 12 C100 16 86 22 74 34 Z"/>
+    <path d="M46 30 C52 24 68 24 74 30 C70 40 64 44 60 52 C56 44 50 40 46 30 Z"/>
+    <circle cx="60" cy="24" r="5"/>
+    <path d="M60 22 l8 3 -8 2 z" fill="#f2c200"/>
+  </g>
+</svg>
   <div class="wrap">
     <a class="volver" href="/">← Volver al inicio</a>
     <div class="hero">
@@ -121,6 +195,10 @@ footer a{color:var(--gold2)}
         <h1>Club Halcones del Rey</h1>
         <p>Aventureros y Conquistadores: un lugar para crecer, hacer amigos, aprender cosas nuevas al aire libre y conocer a Jesús de cerca.</p>
         <p class="reunion">🕓 Nos reunimos los <b>sábados de 16:00 a 18:00</b></p>
+        <div class="cuenta" id="cuenta" aria-live="polite">
+          <small>Próxima reunión en</small>
+          <div class="num"><span><b id="cd-d">0</b><i>días</i></span><span><b id="cd-h">00</b><i>horas</i></span><span><b id="cd-m">00</b><i>min</i></span><span><b id="cd-s">00</b><i>seg</i></span></div>
+        </div>
         <div class="btns">
           <a class="btn oro" href="#unirte">Quiero unirme →</a>
           <a class="btn linea" href="#clubes">Conocé los clubes</a>
@@ -135,7 +213,7 @@ footer a{color:var(--gold2)}
   <div class="wrap">
     <h2>¿Qué es el club?</h2>
     <p class="lead">Es un ministerio de la Iglesia Adventista para niños y adolescentes, abierto a chicos de la iglesia y de la comunidad. Se reúne todos los sábados de 16:00 a 18:00 y trabaja el desarrollo completo de cada chico:</p>
-    <div class="pilares">
+    <div class="pilares revelar">
       <div class="pilar"><span>🙏</span><b>Espiritual</b><p>Conocer a Dios, la Biblia y vivir sus valores.</p></div>
       <div class="pilar"><span>🧠</span><b>Mental</b><p>Especialidades, habilidades y aprender cosas útiles.</p></div>
       <div class="pilar"><span>💪</span><b>Físico</b><p>Vida al aire libre, ejercicio, salud y buenos hábitos.</p></div>
@@ -148,7 +226,7 @@ footer a{color:var(--gold2)}
   <div class="wrap">
     <h2>Dos clubes, según la edad</h2>
     <p class="lead">Halcones del Rey reúne a los más chicos en Aventureros y a los más grandes en Conquistadores.</p>
-    <div class="clubes">
+    <div class="clubes revelar">
 
       <article class="club aven">
         <div class="top">
@@ -187,14 +265,38 @@ footer a{color:var(--gold2)}
   </div>
 </section>
 
+<section id="edad">
+  <div class="wrap">
+    <h2>¿Qué clase te toca?</h2>
+    <p class="lead">Mové la barra con tu edad y descubrí tu club y tu clase.</p>
+    <div class="edadbox revelar">
+      <div>
+        <label for="edadIn">Tengo…</label>
+        <div class="edadval"><span id="edadNum">10</span> <small>años</small></div>
+        <input type="range" id="edadIn" min="4" max="17" value="10" aria-label="Edad">
+        <div class="marcas"><span>4</span><span>6</span><span>10</span><span>15</span><span>17</span></div>
+      </div>
+      <div class="resultado conq" id="resultado" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+
 <section>
   <div class="wrap">
     <h2>¿Qué hacemos?</h2>
-    <p class="lead">Algunas de las actividades del año:</p>
-    <div class="actividades">
-      <span>⛺ Campamentos</span><span>🥾 Caminatas y excursiones</span><span>🏅 Especialidades</span><span>🪢 Nudos y amarras</span>
-      <span>🥁 Marchas y desfiles</span><span>🧭 Orientación</span><span>🎨 Manualidades</span><span>❤️ Servicio a la comunidad</span>
-      <span>📖 Estudio de la Biblia</span><span>🎉 Investiduras</span>
+    <p class="lead">Algunas de las actividades del año. Tocá cada tarjeta para conocerla.</p>
+    <div class="flips revelar">
+      <button class="flip" type="button" aria-label="Campamentos: Dormimos en carpa, cocinamos al aire libre y compartimos fogatas, cantos y devociones."><div class="in"><div class="cara frente"><span>⛺</span><b>Campamentos</b><i>Tocá para ver</i></div><div class="cara dorso">Dormimos en carpa, cocinamos al aire libre y compartimos fogatas, cantos y devociones.</div></div></button>
+      <button class="flip" type="button" aria-label="Caminatas: Salimos a recorrer senderos y lugares nuevos, aprendiendo a cuidarnos y a cuidar la naturaleza."><div class="in"><div class="cara frente"><span>🥾</span><b>Caminatas</b><i>Tocá para ver</i></div><div class="cara dorso">Salimos a recorrer senderos y lugares nuevos, aprendiendo a cuidarnos y a cuidar la naturaleza.</div></div></button>
+      <button class="flip" type="button" aria-label="Especialidades: Aprendemos sobre naturaleza, artes, ciencia, salud y oficios, y ganamos insignias por cada una."><div class="in"><div class="cara frente"><span>🏅</span><b>Especialidades</b><i>Tocá para ver</i></div><div class="cara dorso">Aprendemos sobre naturaleza, artes, ciencia, salud y oficios, y ganamos insignias por cada una.</div></div></button>
+      <button class="flip" type="button" aria-label="Nudos y amarras: Nudos útiles para acampar y para armar construcciones con troncos y sogas."><div class="in"><div class="cara frente"><span>🪢</span><b>Nudos y amarras</b><i>Tocá para ver</i></div><div class="cara dorso">Nudos útiles para acampar y para armar construcciones con troncos y sogas.</div></div></button>
+      <button class="flip" type="button" aria-label="Marchas y desfiles: Orden cerrado, banda y presentaciones en eventos de la iglesia y de la ciudad."><div class="in"><div class="cara frente"><span>🥁</span><b>Marchas y desfiles</b><i>Tocá para ver</i></div><div class="cara dorso">Orden cerrado, banda y presentaciones en eventos de la iglesia y de la ciudad.</div></div></button>
+      <button class="flip" type="button" aria-label="Orientación: Brújula, mapas y señales para no perdernos nunca en una excursión."><div class="in"><div class="cara frente"><span>🧭</span><b>Orientación</b><i>Tocá para ver</i></div><div class="cara dorso">Brújula, mapas y señales para no perdernos nunca en una excursión.</div></div></button>
+      <button class="flip" type="button" aria-label="Manualidades: Trabajos con las manos que despiertan la creatividad y el ingenio."><div class="in"><div class="cara frente"><span>🎨</span><b>Manualidades</b><i>Tocá para ver</i></div><div class="cara dorso">Trabajos con las manos que despiertan la creatividad y el ingenio.</div></div></button>
+      <button class="flip" type="button" aria-label="Servicio: Ayudamos a la comunidad: visitas, colectas, limpieza y obras solidarias."><div class="in"><div class="cara frente"><span>❤️</span><b>Servicio</b><i>Tocá para ver</i></div><div class="cara dorso">Ayudamos a la comunidad: visitas, colectas, limpieza y obras solidarias.</div></div></button>
+      <button class="flip" type="button" aria-label="Biblia: Historias, versículos y momentos de oración para conocer a Jesús de cerca."><div class="in"><div class="cara frente"><span>📖</span><b>Biblia</b><i>Tocá para ver</i></div><div class="cara dorso">Historias, versículos y momentos de oración para conocer a Jesús de cerca.</div></div></button>
+      <button class="flip" type="button" aria-label="Investiduras: La gran fiesta en la que cada uno recibe su insignia al completar su clase."><div class="in"><div class="cara frente"><span>🎉</span><b>Investiduras</b><i>Tocá para ver</i></div><div class="cara dorso">La gran fiesta en la que cada uno recibe su insignia al completar su clase.</div></div></button>
     </div>
   </div>
 </section>
@@ -203,7 +305,7 @@ footer a{color:var(--gold2)}
   <div class="wrap">
     <h2>¿Cómo me uno?</h2>
     <p class="lead">No hace falta ser miembro de la iglesia: cualquier chico o chica de la edad puede sumarse.</p>
-    <div class="pasos">
+    <div class="pasos revelar">
       <div class="paso"><b>Vení a conocernos</b><p>Vení un sábado de 16:00 a 18:00 a la iglesia y preguntá por la directiva del club.</p></div>
       <div class="paso"><b>Completá la inscripción</b><p>Con los datos del chico y la autorización de mamá, papá o encargado.</p></div>
       <div class="paso"><b>¡A la aventura!</b><p>Empezás a participar de las reuniones y actividades con tu unidad.</p></div>
@@ -223,7 +325,7 @@ footer a{color:var(--gold2)}
   <div class="wrap">
     <h2>Seguinos en redes</h2>
     <p class="lead">Cada club tiene sus propias redes, con fotos, videos y novedades de sus actividades.</p>
-    <div class="seguinos">
+    <div class="seguinos revelar">
       <div class="s"><img src="/arca/img/logos/aventureros.png" alt=""><div><b>Aventureros Halcones del Rey</b><div class="redes"><a class="red fb" href="https://www.facebook.com/aventureros.halconesdelrey.7" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8v3h2.6V21h2.9z"/></svg><span>Facebook</span></a><a class="red ig" href="https://www.instagram.com/halconesdelreyavt/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM12 3c-2.4 0-2.7 0-3.7.1-3.4.2-5 1.8-5.2 5.2C3 9.3 3 9.6 3 12s0 2.7.1 3.7c.2 3.4 1.8 5 5.2 5.2 1 .1 1.3.1 3.7.1s2.7 0 3.7-.1c3.4-.2 5-1.8 5.2-5.2.1-1 .1-1.3.1-3.7s0-2.7-.1-3.7c-.2-3.4-1.8-5-5.2-5.2C14.7 3 14.4 3 12 3zm0 1.6c2.4 0 2.6 0 3.6.1 2.4.1 3.6 1.3 3.7 3.7.1 1 .1 1.2.1 3.6s0 2.6-.1 3.6c-.1 2.4-1.3 3.6-3.7 3.7-1 .1-1.2.1-3.6.1s-2.6 0-3.6-.1c-2.4-.1-3.6-1.3-3.7-3.7-.1-1-.1-1.2-.1-3.6s0-2.6.1-3.6c.1-2.4 1.3-3.6 3.7-3.7 1-.1 1.2-.1 3.6-.1z"/></svg><span>Instagram</span></a></div></div></div>
       <div class="s"><img src="/arca/img/logos/conquistadores.png" alt=""><div><b>Conquistadores Halcones del Rey</b><div class="redes"><a class="red fb" href="https://www.facebook.com/ClubHalconesdelReyPY" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8v3h2.6V21h2.9z"/></svg><span>Facebook</span></a><a class="red ig" href="https://www.instagram.com/halconesdelreypy_up/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM12 3c-2.4 0-2.7 0-3.7.1-3.4.2-5 1.8-5.2 5.2C3 9.3 3 9.6 3 12s0 2.7.1 3.7c.2 3.4 1.8 5 5.2 5.2 1 .1 1.3.1 3.7.1s2.7 0 3.7-.1c3.4-.2 5-1.8 5.2-5.2.1-1 .1-1.3.1-3.7s0-2.7-.1-3.7c-.2-3.4-1.8-5-5.2-5.2C14.7 3 14.4 3 12 3zm0 1.6c2.4 0 2.6 0 3.6.1 2.4.1 3.6 1.3 3.7 3.7.1 1 .1 1.2.1 3.6s0 2.6-.1 3.6c-.1 2.4-1.3 3.6-3.7 3.7-1 .1-1.2.1-3.6.1s-2.6 0-3.6-.1c-2.4-.1-3.6-1.3-3.7-3.7-.1-1-.1-1.2-.1-3.6s0-2.6.1-3.6c.1-2.4 1.3-3.6 3.7-3.7 1-.1 1.2-.1 3.6-.1z"/></svg><span>Instagram</span></a></div></div></div>
     </div>
@@ -241,6 +343,92 @@ footer a{color:var(--gold2)}
     function sin(){ var d=document.createElement("div"); d.className="sin"; d.textContent="🦅"; img.replaceWith(d); }
     if(img.complete && !img.naturalWidth) sin(); else img.onerror=sin;
   })();
+</script>
+
+<script>
+(function(){
+  var quieto = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 1) Chispas y humo sobre la fogata de la ilustración */
+  var cv=document.getElementById('chispas'), hd=document.querySelector('header');
+  if(cv && !quieto){
+    var cx=cv.getContext('2d'), W=0,H=0,dpr=Math.min(window.devicePixelRatio||1,2), fx=0,fy=0,esc=1, ps=[], ultimo=0;
+    var IW=1344, IH=756, FX=.688, FY=.70;   // posición de la fogata dentro de la imagen
+    function medir(){
+      W=hd.clientWidth; H=hd.clientHeight; cv.width=W*dpr; cv.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0);
+      esc=Math.max(W/IW,H/IH); var iw=IW*esc, ih=IH*esc;
+      var px = W<=820 ? .7 : 1;              // misma posición de fondo que el CSS
+      fx=(W-iw)*px + FX*iw; fy=(H-ih)/2 + FY*ih;
+    }
+    function nueva(humo){
+      return humo ? {x:fx+(Math.random()-.5)*14*esc, y:fy-10*esc, vx:(Math.random()-.3)*.25, vy:-(.35+Math.random()*.3), r:(8+Math.random()*10)*esc, v:0, max:260+Math.random()*120, humo:1}
+                  : {x:fx+(Math.random()-.5)*60*esc, y:fy, vx:(Math.random()-.5)*.7, vy:-(.8+Math.random()*1.3), r:(.7+Math.random()*1.3)*Math.max(esc,.7), v:0, max:60+Math.random()*110, humo:0};
+    }
+    function cuadro(t){
+      requestAnimationFrame(cuadro);
+      if(document.hidden) return;
+      if(t-ultimo<16) return; ultimo=t;
+      cx.clearRect(0,0,W,H);
+      if(W<=820||fx<0||fx>W) return;
+      if(Math.random()<.55) ps.push(nueva(0));
+      if(Math.random()<.18) ps.push(nueva(1));
+      for(var i=ps.length-1;i>=0;i--){
+        var p=ps[i]; p.v++; p.x+=p.vx+Math.sin((p.v+i)*.08)*.35; p.y+=p.vy;
+        var vida=1-p.v/p.max; if(vida<=0){ps.splice(i,1);continue;}
+        if(p.humo){ cx.fillStyle='rgba(210,210,215,'+(.10*vida)+')'; cx.beginPath(); cx.arc(p.x,p.y,p.r*(1.6-vida),0,7); cx.fill(); }
+        else { cx.fillStyle='rgba(255,'+(140+Math.floor(90*vida))+',70,'+(.85*vida)+')'; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,7); cx.fill(); }
+      }
+      if(ps.length>420) ps.splice(0,ps.length-420);
+    }
+    medir(); addEventListener('resize',medir); requestAnimationFrame(cuadro);
+  }
+
+  /* 3) Bloques que aparecen al bajar */
+  var rev=document.querySelectorAll('.revelar');
+  if('IntersectionObserver' in window && !quieto){
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target);} }); },{threshold:.12});
+    rev.forEach(function(el){ io.observe(el); });
+  } else rev.forEach(function(el){ el.classList.add('visible'); });
+
+  /* 4) Cuenta regresiva: sábados de 16:00 a 18:00, hora de Paraguay (UTC-3) */
+  var cd=document.getElementById('cuenta');
+  function dos(n){ return (n<10?'0':'')+n; }
+  function tic(){
+    var ahora=Date.now(), py=new Date(ahora-3*3600e3);          // "reloj" de Paraguay en UTC
+    var dia=py.getUTCDay(), min=py.getUTCHours()*60+py.getUTCMinutes();
+    if(dia===6 && min>=16*60 && min<18*60){
+      cd.classList.add('ahora'); cd.innerHTML='<span class="vivo"></span><b>¡Estamos reunidos ahora!</b> Vení, todavía estás a tiempo.'; return;
+    }
+    if(cd.classList.contains('ahora')) location.reload();
+    var obj=new Date(Date.UTC(py.getUTCFullYear(),py.getUTCMonth(),py.getUTCDate(),16,0,0));
+    var faltan=(6-dia+7)%7; if(faltan===0 && min>=18*60) faltan=7;
+    obj.setUTCDate(obj.getUTCDate()+faltan);
+    var s=Math.max(0,Math.floor((obj-py)/1000));
+    document.getElementById('cd-d').textContent=Math.floor(s/86400);
+    document.getElementById('cd-h').textContent=dos(Math.floor(s%86400/3600));
+    document.getElementById('cd-m').textContent=dos(Math.floor(s%3600/60));
+    document.getElementById('cd-s').textContent=dos(s%60);
+  }
+  tic(); setInterval(tic,1000);
+
+  /* 5) ¿Qué clase te toca? */
+  var AV='/arca/img/logos/aventureros.png', CQ='/arca/img/logos/conquistadores.png';
+  var C={6:['aven','Aventureros','Abejitas laboriosas',AV],7:['aven','Aventureros','Rayitos de sol',AV],8:['aven','Aventureros','Constructores',AV],9:['aven','Aventureros','Manos ayudadoras',AV],
+         10:['conq','Conquistadores','Amigo',CQ],11:['conq','Conquistadores','Compañero',CQ],12:['conq','Conquistadores','Explorador',CQ],13:['conq','Conquistadores','Orientador',CQ],14:['conq','Conquistadores','Viajero',CQ],15:['conq','Conquistadores','Guía',CQ]};
+  var inp=document.getElementById('edadIn'), out=document.getElementById('resultado'), num=document.getElementById('edadNum');
+  function mostrar(){
+    var e=+inp.value, c=C[e], html, cls;
+    num.textContent=e;
+    if(c){ cls=c[0]; html='<img src="'+c[3]+'" alt=""><div><small>'+c[1]+'</small><h3>Clase '+c[2]+'</h3><p>¡Te esperamos los sábados de 16:00 a 18:00!</p></div>'; }
+    else if(e<6){ cls='otro'; html='<div class="emoji">🐣</div><div><small>Todavía un poquito chico</small><h3>¡Desde los 6 años!</h3><p>A los 6 ya podés entrar a Aventureros. Mientras tanto, vení con tu familia a conocernos.</p></div>'; }
+    else { cls='otro'; html='<div class="emoji">🧭</div><div><small>Desde los 16 años</small><h3>¡Podés liderar!</h3><p>Sumate como líder en formación y acompañá a los más chicos. Preguntá por el programa de Guías Mayores.</p></div>'; }
+    out.className='resultado '+cls; out.innerHTML=html; out.classList.remove('pop'); void out.offsetWidth; out.classList.add('pop');
+  }
+  inp.addEventListener('input',mostrar); mostrar();
+
+  /* 6) Tarjetas de actividades que giran */
+  document.querySelectorAll('.flip').forEach(function(b){ b.addEventListener('click',function(){ b.classList.toggle('on'); }); });
+})();
 </script>
 </body>
 </html>
