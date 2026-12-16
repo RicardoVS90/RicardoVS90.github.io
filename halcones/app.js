@@ -620,7 +620,7 @@ function parseRoute() {
   if (parts[0] === "galeria") return { name: "galeria", params: {} };
   if (parts[0] === "album" && parts[1]) return { name: "album", params: { id: decodeURIComponent(parts[1]) } };
   if (parts[0] === "sumate") return { name: "sumate", params: {} };
-  if (parts[0] === "redes") return { name: "redes", params: {} };
+  if (parts[0] === "redes") return { name: "inicio", params: { ancla: "redes" } };
   if (parts[0] === "panel") return { name: "panel", params: {} };
 
   return { name: "inicio", params: {} };
@@ -633,7 +633,6 @@ function updateActiveNav(routeName) {
     galeria: "/galeria",
     album: "/galeria",
     sumate: "/sumate",
-    redes: "/redes",
     panel: "/panel",
   };
   const activePath = map[routeName] || "/";
@@ -865,7 +864,7 @@ const SECCIONES = [
   { id: "edad", nombre: "¿Qué clase te toca? (barra de edad)" },
   { id: "actividades", nombre: "¿Qué hacemos? (tarjetas de actividades)" },
   { id: "unirte", nombre: "¿Cómo me uno?" },
-  { id: "redes", nombre: "Redes (sección y página)" },
+  { id: "redes", nombre: "Seguinos en redes" },
   { id: "galeria", nombre: "Galería (página y menú)" },
 ];
 const BIENVENIDA_BASE =
@@ -1108,14 +1107,26 @@ async function renderInicio() {
     `);
   }
 
-  if (sec.redes && (avRedes || cqRedes)) {
+  if (sec.redes) {
     bloques.push(`
-      <section class="section-block" aria-label="Redes">
+      <section class="section-block" id="redes" aria-label="Seguinos en redes">
         <div class="container">
           ${cabeceraSeccion("redes")}
-          <div class="redes-resumen revelar">
-            ${avRedes ? `<div><b>Aventureros</b><div class="redes">${avRedes}</div></div>` : ""}
-            ${cqRedes ? `<div><b>Conquistadores</b><div class="redes">${cqRedes}</div></div>` : ""}
+          <div class="seguinos revelar">
+            <div class="s">
+              <img src="${esc(AV_LOGO)}" alt="Logo Aventureros" />
+              <div>
+                <b>Aventureros Halcones del Rey</b>
+                <div class="redes">${avRedes || `<span style="color:var(--muted);font-size:0.9rem">Pronto disponible</span>`}</div>
+              </div>
+            </div>
+            <div class="s">
+              <img src="${esc(CQ_LOGO)}" alt="Logo Conquistadores" />
+              <div>
+                <b>Conquistadores Halcones del Rey</b>
+                <div class="redes">${cqRedes || `<span style="color:var(--muted);font-size:0.9rem">Pronto disponible</span>`}</div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
