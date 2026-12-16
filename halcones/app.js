@@ -616,7 +616,7 @@ function parseRoute() {
   const parts = path.split("/").filter(Boolean);
 
   if (parts.length === 0) return { name: "inicio", params: {} };
-  if (parts[0] === "clubes") return { name: "clubes", params: {} };
+  if (parts[0] === "clubes") return { name: "clubes", params: { ancla: parts[1] || "" } };
   if (parts[0] === "galeria") return { name: "galeria", params: {} };
   if (parts[0] === "album" && parts[1]) return { name: "album", params: { id: decodeURIComponent(parts[1]) } };
   if (parts[0] === "sumate") return { name: "sumate", params: {} };
@@ -672,7 +672,13 @@ async function render() {
     await renderPanel();
   }
 
-  window.scrollTo({ top: 0, behavior: "instant" });
+  const ancla = route.params?.ancla ? document.getElementById(route.params.ancla === "actividades" ? "que-hacemos" : route.params.ancla) : null;
+  if (ancla) {
+    const alto = document.getElementById("topbar")?.offsetHeight || 0;
+    window.scrollTo({ top: ancla.getBoundingClientRect().top + window.scrollY - alto - 8, behavior: "instant" });
+  } else {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
 }
 
 /* Renderizador de tarjetas de clubes (reusable en Inicio y en Los clubes) */
@@ -1034,65 +1040,82 @@ async function renderInicio() {
   }
 
   if (sec.clubes) {
+    const av = CLUB_DATA.aventureros;
+    const cq = CLUB_DATA.conquistadores;
+    const tarjeta = (c, clase) => `
+      <a class="club-resumen ${clase}" href="#/clubes">
+        <img src="${esc(c.logo)}" alt="" />
+        <div>
+          <h3>${esc(c.nombre)}</h3>
+          <span class="edad-pill">${esc(c.edades)}</span>
+          <p>${esc(c.descripcion)}</p>
+          <span class="ver-mas">Conocé ${esc(c.nombre)}</span>
+        </div>
+      </a>`;
     bloques.push(`
-      <section class="section-block" id="clubes" aria-label="Dos clubes, según la edad">
+      <section class="section-block" id="clubes" aria-label="Los clubes">
         <div class="container">
           ${cabeceraSeccion("clubes")}
-          ${renderClubCardsGrid()}
+          <div class="grid-2 revelar">
+            ${tarjeta(av, "aven")}
+            ${tarjeta(cq, "conq")}
+          </div>
+          ${sec.edad ? `<div class="btns"><a class="btn btn-navy" href="#/clubes/edad">Descubrí qué clase te toca</a></div>` : ""}
         </div>
       </section>
     `);
   }
 
-  if (sec.edad) bloques.push(renderAgeSliderSection());
-
   if (sec.actividades) {
+    const acts = getActividades();
     bloques.push(`
-      <section class="section-block" id="que-hacemos" aria-label="¿Qué hacemos?">
+      <section class="section-block" aria-label="Actividades">
         <div class="container">
           ${cabeceraSeccion("actividades")}
-          ${renderFlipsHtml()}
+          <div class="actividades-resumen revelar">
+            ${acts.slice(0, 5).map((a) => `
+              <a class="act-chip" href="#/clubes/actividades" style="${estiloTarjeta(a)}">
+                ${iconoHtml(a, "act-chip-ico")}
+                <span>${esc(a.titulo)}</span>
+              </a>
+            `).join("")}
+          </div>
+          <div class="btns"><a class="btn btn-ghost" href="#/clubes/actividades">Ver las ${acts.length} actividades</a></div>
         </div>
       </section>
     `);
   }
 
   if (sec.unirte) {
+    const t = textoSeccion("unirte");
+    const wa = api.enlaceWhatsApp(state.ajustes?.whatsapp);
     bloques.push(`
-      <section class="section-block" id="unirte" aria-label="¿Cómo me uno?">
+      <section class="section-block" aria-label="Sumate">
         <div class="container">
-          ${cabeceraSeccion("unirte")}
-          ${renderPasosHtml()}
-          <p class="lead" style="margin-bottom:10px">Reuniones del club:</p>
-          <div class="horarios">
-            <span>🕓 <b>${esc(horario)}</b></span>
+          <div class="cta-unirte revelar">
+            <div>
+              <h2 class="section-heading">${esc(t.titulo)}</h2>
+              ${t.texto ? `<p class="lead">${esc(t.texto)}</p>` : ""}
+              <p class="cta-horario">🕓 <b>${esc(horario)}</b></p>
+            </div>
+            <div class="btns">
+              <a class="btn btn-oro" href="#/sumate">Ver cómo me uno</a>
+              ${wa ? `<a class="btn btn-blanco" href="${esc(wa)}" target="_blank" rel="noopener noreferrer">Escribinos</a>` : ""}
+            </div>
           </div>
-          ${buildActionButtons({ incluirMasRecursos: true })}
         </div>
       </section>
     `);
   }
 
-  if (sec.redes) {
+  if (sec.redes && (avRedes || cqRedes)) {
     bloques.push(`
-      <section class="section-block" id="redes" aria-label="Seguinos en redes">
+      <section class="section-block" aria-label="Redes">
         <div class="container">
           ${cabeceraSeccion("redes")}
-          <div class="seguinos revelar">
-            <div class="s">
-              <img src="${esc(AV_LOGO)}" alt="Logo Aventureros" />
-              <div>
-                <b>Aventureros Halcones del Rey</b>
-                <div class="redes">${avRedes || `<span style="color:var(--muted);font-size:0.9rem">Pronto disponible</span>`}</div>
-              </div>
-            </div>
-            <div class="s">
-              <img src="${esc(CQ_LOGO)}" alt="Logo Conquistadores" />
-              <div>
-                <b>Conquistadores Halcones del Rey</b>
-                <div class="redes">${cqRedes || `<span style="color:var(--muted);font-size:0.9rem">Pronto disponible</span>`}</div>
-              </div>
-            </div>
+          <div class="redes-resumen revelar">
+            ${avRedes ? `<div><b>Aventureros</b><div class="redes">${avRedes}</div></div>` : ""}
+            ${cqRedes ? `<div><b>Conquistadores</b><div class="redes">${cqRedes}</div></div>` : ""}
           </div>
         </div>
       </section>
@@ -1134,8 +1157,6 @@ async function renderInicio() {
 
   startCountdownLoop();
   startCampamentoEffects();
-  if (sec.edad) bindAgeSlider({ animateInitial: false });
-  bindFlipCards();
   setupRevealObserver();
 }
 
@@ -1156,7 +1177,7 @@ function renderClubes() {
     ${sec.edad ? waveDividerHtml("#fff1c2", true) + renderAgeSliderSection() : ""}
 
     ${sec.actividades ? `${waveDividerHtml("#f9e4ea")}
-    <section class="section-block" aria-label="¿Qué hacemos?">
+    <section class="section-block" id="que-hacemos" aria-label="¿Qué hacemos?">
       <div class="container">
         ${cabeceraSeccion("actividades")}
         ${renderFlipsHtml()}

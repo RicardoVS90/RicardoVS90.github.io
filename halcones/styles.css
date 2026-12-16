@@ -2775,3 +2775,169 @@ input[type="range"].edad-slider {
     height: 70px;
   }
 }
+
+/* =====================================================================
+   v9 · Inicio como resumen
+   ===================================================================== */
+.club-resumen {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 20px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 0.2s var(--bounce), box-shadow 0.2s var(--ease);
+}
+
+.club-resumen:hover {
+  transform: translateY(-3px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.club-resumen.aven {
+  background: var(--aven);
+  color: #fff;
+}
+
+.club-resumen.conq {
+  background: var(--conq);
+  color: #2a1f05;
+}
+
+.club-resumen img {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  padding: 6px;
+  flex: none;
+}
+
+.club-resumen h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.6rem;
+}
+
+.club-resumen.conq .edad-pill {
+  background: rgba(42, 31, 5, 0.12);
+}
+
+.club-resumen p {
+  margin: 8px 0 10px;
+  font-size: 0.95rem;
+  opacity: 0.95;
+}
+
+.club-resumen .ver-mas {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.actividades-resumen {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .actividades-resumen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .actividades-resumen .act-chip:nth-child(5) {
+    grid-column: span 2;
+  }
+}
+
+.act-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 132px;
+  padding: 12px;
+  text-align: center;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+  box-shadow: 4px 4px 0 var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--texto-tarjeta, var(--ink));
+  transition: transform 0.2s var(--bounce);
+}
+
+.act-chip:hover {
+  transform: translateY(-3px) rotate(-1deg);
+}
+
+.act-chip-ico {
+  font-size: 36px;
+  line-height: 1;
+}
+
+.act-chip-ico.ico-img {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--ink);
+  background: #fff;
+}
+
+.cta-unirte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 24px;
+  background: #06402b;
+  color: #fff;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: 5px 5px 0 var(--gold);
+}
+
+.cta-unirte .section-heading {
+  color: #fff;
+  background: none;
+  padding: 0;
+}
+
+.cta-unirte .lead {
+  color: #e3f1ea;
+  margin: 10px 0 6px;
+}
+
+.cta-horario {
+  margin: 0;
+}
+
+.cta-horario b {
+  color: var(--gold-2);
+}
+
+.cta-unirte .btns {
+  margin-top: 0;
+}
+
+.redes-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+}
+
+.redes-resumen b {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.15rem;
+  margin-bottom: 6px;
+}
