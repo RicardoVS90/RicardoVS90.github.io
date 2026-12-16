@@ -3,34 +3,34 @@
   --h-amarillo: url("img/halcon-amarillo.webp");
   --cabecera: url("img/cabecera.webp");
 
-  --navy: #14213d;
-  --navy-2: #1d2f57;
-  --gold: #e0a72e;
-  --gold-2: #f4d58d;
-  --paper: #faf7f0;
+  --navy: #173f35;
+  --navy-2: #235a4b;
+  --gold: #f5be1e;
+  --gold-2: #ffd75e;
+  --paper: #eef3ea;
 
-  --aven: #0f6fb7;
-  --aven-dark: #0a4f86;
-  --aven-soft: #e0f1fc;
+  --aven: #6e1a33;
+  --aven-dark: #4a0f22;
+  --aven-soft: #f9e4ea;
 
-  --conq: #b3261e;
-  --conq-dark: #7d1712;
-  --conq-soft: #fde8e6;
+  --conq: #f5be1e;
+  --conq-dark: #7a5800;
+  --conq-soft: #fff1c2;
 
   --bg: var(--paper);
   --surface: #ffffff;
-  --surface-alt: #f1ece0;
-  --ink: #1b1f2a;
-  --muted: #555e70;
-  --border: #e6e0d2;
+  --surface-alt: #e2eadd;
+  --ink: #1e2a25;
+  --muted: #4f5d55;
+  --border: #cfdacb;
 
   --teal: #0f5c6e;
   --teal-dark: #093d4a;
   --teal-soft: #e0f2f6;
 
-  --amber: #e0a72e;
-  --amber-dark: #8a5a00;
-  --amber-soft: #fef3c7;
+  --amber: #f5be1e;
+  --amber-dark: #7a5800;
+  --amber-soft: #fff1c2;
 
   --coral: #b3261e;
   --coral-soft: #ffe4e6;
@@ -47,8 +47,8 @@
   --shadow-md: 0 12px 28px rgba(20, 33, 61, 0.12);
   --shadow-lg: 0 20px 44px rgba(20, 33, 61, 0.2);
 
-  --font-display: "Fredoka", "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Lilita One", "Lexend", system-ui, sans-serif;
+  --font-body: "Lexend", system-ui, -apple-system, sans-serif;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --bounce: cubic-bezier(0.34, 1.48, 0.64, 1);
@@ -1930,4 +1930,383 @@ input[type="range"].edad-slider {
     line-height: 1.38;
     padding: 10px;
   }
+}
+
+/* =====================================================================
+   Identidad v3 · «pañoleta y parche»
+   Vino oscuro = Aventureros · Amarillo sol = Conquistadores · Pino = base
+   Letras: Lilita One (títulos, gruesa y redondeada) + Lexend (texto, muy legible)
+   Tarjetas con borde grueso y sombra sólida, como parches y stickers.
+   ===================================================================== */
+
+body {
+  font-synthesis: none;
+}
+
+h1, h2, h3,
+.section-heading,
+.page-head h1,
+.hero-txt h1,
+.club-top h3,
+.resultado h3,
+.edadval,
+.pilar b,
+.paso b,
+.flip .frente b,
+.seguinos .s b,
+.brand-text strong,
+.footer strong,
+.cuenta .num b,
+.cuenta.ahora b {
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+/* Sin mayúsculas sostenidas: todo en tipo oración */
+.kicker,
+.cuenta small,
+.club-body h4,
+blockquote.ideal-quote small,
+.resultado-insignia,
+.filter-label {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ---------- Portada ---------- */
+.camp-banner {
+  background:
+    linear-gradient(90deg, rgba(74, 15, 34, 0.96) 0%, rgba(74, 15, 34, 0.9) 30%, rgba(74, 15, 34, 0.45) 60%, rgba(74, 15, 34, 0.05) 100%),
+    var(--cabecera) right center / cover no-repeat,
+    #4a0f22;
+  box-shadow: none;
+  border-bottom: 6px solid var(--gold);
+}
+
+@media (max-width: 820px) {
+  .camp-banner {
+    background:
+      linear-gradient(180deg, rgba(74, 15, 34, 0.78) 0%, rgba(74, 15, 34, 0.9) 60%, #4a0f22 100%),
+      var(--cabecera) 70% center / cover no-repeat,
+      #4a0f22;
+  }
+}
+
+.kicker {
+  display: inline-block;
+  background: var(--gold);
+  color: #2a1f05;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 4px 12px 5px;
+  border-radius: 6px;
+  transform: rotate(-2deg);
+  box-shadow: 3px 3px 0 #2a0812;
+}
+
+.hero-txt h1 {
+  font-size: clamp(2.6rem, 7.5vw, 4.4rem);
+  line-height: 0.98;
+  margin: 14px 0 14px;
+  text-shadow: 4px 4px 0 #2a0812;
+}
+
+.hero-txt .bienvenida {
+  color: #fbe9ee;
+  font-size: 1.08rem;
+}
+
+.hero-txt .reunion b,
+.volver-top {
+  color: var(--gold-2);
+}
+
+.sello {
+  box-shadow:
+    0 0 0 6px var(--gold),
+    0 0 0 9px #2a0812,
+    8px 10px 0 9px rgba(42, 8, 18, 0.45);
+}
+
+.cuenta {
+  background: rgba(42, 8, 18, 0.55);
+  border: 2px solid rgba(255, 215, 94, 0.55);
+  border-radius: 14px;
+}
+
+.cuenta small {
+  color: var(--gold-2);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.cuenta .num b {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+}
+
+.cuenta.ahora {
+  background: rgba(245, 190, 30, 0.22);
+  border-color: var(--gold);
+}
+
+/* ---------- Botones: más gruesos, con sombra sólida ---------- */
+.btn {
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.btn-oro {
+  background: var(--gold);
+  color: #2a1f05;
+  box-shadow: 3px 3px 0 #2a0812;
+}
+
+.btn-oro:hover {
+  background: var(--gold-2);
+}
+
+.camp-banner .btn-linea {
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+.btn-navy {
+  background: var(--aven);
+  color: #fff;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.btn-navy:hover {
+  background: var(--aven-dark);
+}
+
+.btn:active {
+  box-shadow: none;
+  transform: translate(2px, 2px);
+}
+
+/* ---------- Títulos de sección con trazo de marcador ---------- */
+.section-heading,
+.page-head h1 {
+  color: var(--ink);
+  font-size: clamp(1.9rem, 4.6vw, 2.6rem);
+  display: inline;
+  background: linear-gradient(transparent 62%, rgba(245, 190, 30, 0.55) 62%, rgba(245, 190, 30, 0.55) 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: 0 4px;
+}
+
+.section-block .container > .section-heading + .lead,
+.page-head h1 + p {
+  margin-top: 12px;
+}
+
+.section-block .container > .section-heading {
+  margin-bottom: 0;
+}
+
+.page-head h1 {
+  display: inline-block;
+  margin-bottom: 4px;
+}
+
+/* ---------- Tarjetas como parches/stickers ---------- */
+.card,
+.pilar,
+.paso,
+.club-card,
+.seguinos .s,
+.edadbox,
+.flip .cara,
+.media-tile {
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.pilar:hover,
+.paso:hover,
+.club-card:hover,
+.album-card:nth-child(odd):hover,
+.album-card:nth-child(even):hover {
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.pilar:nth-child(odd) { background: #fff; }
+.pilar:nth-child(even) { background: #fffaf0; }
+
+.pilar .pilar-ico {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px dashed var(--ink);
+  background: var(--conq-soft);
+  font-size: 26px;
+}
+
+.pilar:nth-child(even) .pilar-ico {
+  background: var(--aven-soft);
+}
+
+/* Clubes: vino y amarillo */
+.club-card.aven .club-top {
+  background: var(--aven);
+  color: #fff;
+}
+
+.club-card.conq .club-top {
+  background: var(--conq);
+  color: #2a1f05;
+}
+
+.club-card.conq .edad-pill {
+  background: rgba(42, 31, 5, 0.12);
+}
+
+.club-top {
+  border-bottom: 2px solid var(--ink);
+}
+
+.club-top img {
+  border: 2px solid var(--ink);
+  box-shadow: none;
+}
+
+.club-body h4 {
+  font-size: 0.95rem;
+  letter-spacing: 0;
+}
+
+blockquote.ideal-quote {
+  background: var(--paper);
+}
+
+.club-card.conq blockquote.ideal-quote {
+  border-left-color: #d9a300;
+}
+
+blockquote.ideal-quote small {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.clases-list span {
+  background: #fff;
+  border: 1.5px dashed var(--ink);
+}
+
+/* Barra de edad */
+.edadval {
+  color: var(--aven);
+  font-size: 4rem;
+}
+
+.resultado {
+  border: 2px solid var(--ink);
+}
+
+.resultado.aven {
+  background: var(--aven);
+  color: #fff;
+}
+
+.resultado.conq {
+  background: var(--conq);
+  color: #2a1f05;
+}
+
+.resultado.conq h3,
+.resultado.conq p {
+  color: #2a1f05;
+}
+
+.resultado.otro {
+  background: var(--navy);
+}
+
+.resultado img {
+  border: 2px solid var(--ink);
+}
+
+.resultado-insignia {
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 0.82rem;
+  transform: rotate(-2deg);
+}
+
+.resultado.conq .resultado-insignia {
+  background: rgba(42, 31, 5, 0.12);
+}
+
+input[type="range"].edad-slider {
+  accent-color: var(--aven);
+}
+
+/* Actividades */
+.flip .frente {
+  background: #fff;
+}
+
+.flip:nth-child(3n + 2) .frente { background: var(--conq-soft); }
+.flip:nth-child(3n) .frente { background: var(--aven-soft); }
+
+.flip .dorso {
+  background: var(--navy);
+}
+
+.flip:hover .frente {
+  border-color: var(--ink);
+}
+
+/* Pasos */
+.paso::before {
+  background: var(--gold);
+  color: #2a1f05;
+  border: 2px solid var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.1rem;
+}
+
+/* Galería */
+.chip.is-selected {
+  background: var(--aven);
+  border-color: var(--aven);
+}
+
+.badge-conq {
+  background: var(--conq-soft);
+  color: #6b4d00;
+}
+
+/* Barra superior y pie */
+.nav-desktop a.is-active,
+.nav-drawer a.is-active {
+  background: var(--aven-soft);
+  color: var(--aven);
+}
+
+.brand-mark {
+  border: 2px solid var(--ink);
+}
+
+.footer {
+  background: var(--navy);
+  border-top: 6px solid var(--gold);
+}
+
+.toast {
+  background: var(--navy);
+  border-color: var(--gold);
+}
+
+.notice-aviso {
+  background: var(--gold);
+  color: #2a1f05;
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 #2a0812;
+  font-weight: 600;
 }

@@ -171,7 +171,7 @@ function getCategoriaLabel(catId) {
   return found ? found.nombre : catId;
 }
 
-function waveDividerHtml(fillColor = "#f1ece0", flip = false) {
+function waveDividerHtml(fillColor = "#f9e4ea", flip = false) {
   return `
     <div class="wave-divider" aria-hidden="true">
       <svg viewBox="0 0 1200 36" preserveAspectRatio="none" ${flip ? 'style="transform:scaleY(-1)"' : ""}>
@@ -547,15 +547,15 @@ function buildActionButtons({ incluirUnirteLink = false, incluirMasRecursos = fa
   const mapUrl = sanitizeUrl(state.ajustes?.mapa);
 
   const waBtn = waUrl
-    ? `<a class="btn btn-oro" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer">Escribinos →</a>`
+    ? `<a class="btn btn-oro" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer">Escribinos</a>`
     : "";
 
   const mapBtn = mapUrl
-    ? `<a class="btn ${enPortada ? "btn-linea" : "btn-navy"}" href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer">Cómo llegar →</a>`
+    ? `<a class="btn ${enPortada ? "btn-linea" : "btn-navy"}" href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer">Cómo llegar</a>`
     : "";
 
   const unirteBtn = incluirUnirteLink
-    ? `<a class="btn btn-oro" href="#/sumate">Quiero unirme →</a>`
+    ? `<a class="btn btn-oro" href="#/sumate">Quiero unirme</a>`
     : "";
 
   const recursosBtn = incluirMasRecursos
@@ -648,9 +648,6 @@ async function render() {
 function renderClubCardsGrid() {
   const av = CLUB_DATA.aventureros;
   const cq = CLUB_DATA.conquistadores;
-  const avRedes = buildSocialButtonsHtml("aventureros");
-  const cqRedes = buildSocialButtonsHtml("conquistadores");
-
   return `
     <div class="grid-2 revelar">
       <article class="club-card aven">
@@ -670,11 +667,6 @@ function renderClubCardsGrid() {
           <blockquote class="ideal-quote"><small>Voto</small>${esc(av.voto)}</blockquote>
           <blockquote class="ideal-quote"><small>Ley</small>${esc(av.ley)}</blockquote>
           <blockquote class="ideal-quote"><small>Voto de fidelidad a la Biblia</small>${esc(CLUB_DATA.votoBiblia)}</blockquote>
-          ${
-            avRedes
-              ? `<h4>Seguí a los Aventureros</h4><div class="club-redes">${avRedes}</div>`
-              : ""
-          }
         </div>
       </article>
 
@@ -698,11 +690,6 @@ function renderClubCardsGrid() {
           <blockquote class="ideal-quote"><small>Blanco</small>${esc(cq.blanco)}</blockquote>
           <blockquote class="ideal-quote"><small>Objetivo</small>${esc(cq.objetivo)}</blockquote>
           <blockquote class="ideal-quote"><small>Voto de fidelidad a la Biblia</small>${esc(CLUB_DATA.votoBiblia)}</blockquote>
-          ${
-            cqRedes
-              ? `<h4>Seguí a los Conquistadores</h4><div class="club-redes">${cqRedes}</div>`
-              : ""
-          }
         </div>
       </article>
     </div>
@@ -777,7 +764,7 @@ function bindAgeSlider({ animateInitial = false } = {}) {
         <img src="${esc(c[3])}" alt="${esc(c[1])}" />
         <div class="resultado-txt">
           <span class="resultado-insignia">${esc(badgeText)}</span>
-          <div style="font-size:0.78rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;opacity:0.88;margin-top:4px">${esc(c[1])}</div>
+          <div style="font-size:0.9rem;font-weight:600;opacity:0.9;margin-top:4px">${esc(c[1])}</div>
           <h3>Clase ${esc(c[2])}</h3>
           <p>¡Te esperamos los sábados de 16:00 a 18:00!</p>
         </div>
@@ -788,7 +775,7 @@ function bindAgeSlider({ animateInitial = false } = {}) {
         <div class="emoji">🐣</div>
         <div class="resultado-txt">
           <span class="resultado-insignia">En familia</span>
-          <div style="font-size:0.78rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;opacity:0.88;margin-top:4px">Menores de 6 años</div>
+          <div style="font-size:0.9rem;font-weight:600;opacity:0.9;margin-top:4px">Menores de 6 años</div>
           <h3>¡Vení en familia!</h3>
           <p>A los 6 ya podés entrar a Aventureros. Mientras tanto, vení a compartir en familia y conocernos.</p>
         </div>
@@ -799,7 +786,7 @@ function bindAgeSlider({ animateInitial = false } = {}) {
         <div class="emoji">🧭</div>
         <div class="resultado-txt">
           <span class="resultado-insignia">Liderazgo y Guías Mayores</span>
-          <div style="font-size:0.78rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;opacity:0.88;margin-top:4px">16 años o más</div>
+          <div style="font-size:0.9rem;font-weight:600;opacity:0.9;margin-top:4px">16 años o más</div>
           <h3>Líderes en formación y Guías Mayores</h3>
           <p>Sumate como líder en formación y acompañá a los más chicos. Preguntá por el programa de Guías Mayores.</p>
         </div>
@@ -884,7 +871,7 @@ async function renderInicio() {
       </div>
     </section>
 
-    ${waveDividerHtml("#f1ece0")}
+    ${waveDividerHtml("#f9e4ea")}
 
     <section class="section-block" id="clubes" aria-label="Dos clubes, según la edad">
       <div class="container">
@@ -894,11 +881,11 @@ async function renderInicio() {
       </div>
     </section>
 
-    ${waveDividerHtml("#e8eff7", true)}
+    ${waveDividerHtml("#fff1c2", true)}
 
     ${renderAgeSliderSection()}
 
-    ${waveDividerHtml("#f1ece0")}
+    ${waveDividerHtml("#f9e4ea")}
 
     <section class="section-block" id="que-hacemos" aria-label="¿Qué hacemos?">
       <div class="container">
@@ -923,7 +910,7 @@ async function renderInicio() {
       </div>
     </section>
 
-    ${waveDividerHtml("#e8eff7", true)}
+    ${waveDividerHtml("#fff1c2", true)}
 
     <section class="section-block" id="unirte" aria-label="¿Cómo me uno?">
       <div class="container">
@@ -951,7 +938,7 @@ async function renderInicio() {
       </div>
     </section>
 
-    ${waveDividerHtml("#f1ece0")}
+    ${waveDividerHtml("#f9e4ea")}
 
     <section class="section-block" id="redes" aria-label="Seguinos en redes">
       <div class="container">
@@ -997,11 +984,11 @@ function renderClubes() {
       ${renderClubCardsGrid()}
     </div>
 
-    ${waveDividerHtml("#e8eff7", true)}
+    ${waveDividerHtml("#fff1c2", true)}
 
     ${renderAgeSliderSection()}
 
-    ${waveDividerHtml("#f1ece0")}
+    ${waveDividerHtml("#f9e4ea")}
 
     <section class="section-block" aria-label="¿Qué hacemos?">
       <div class="container">
