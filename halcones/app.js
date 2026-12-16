@@ -987,7 +987,8 @@ function estiloTarjeta(it) {
 function iconoHtml(it, clase) {
   const img = sanitizeUrl(it.imagen || "");
   if (img) return `<img class="${clase} ico-img" src="${esc(img)}" alt="" loading="lazy" />`;
-  return `<span class="${clase}" aria-hidden="true">${esc(it.ico || "⭐")}</span>`;
+  const ico = String(it.ico || "").trim();
+  return ico ? `<span class="${clase}" aria-hidden="true">${esc(ico)}</span>` : "";
 }
 
 function renderPilaresHtml() {
@@ -2639,15 +2640,16 @@ function campoEditorHtml(c, it) {
       <div class="field ancho campo-icono">
         <span>${esc(c.nombre)}</span>
         <div class="icono-fila">
-          <div class="icono-vista">${img ? `<img src="${esc(img)}" alt="" />` : `<span>${v(c.k) || "⭐"}</span>`}</div>
+          <div class="icono-vista ${!img && !it[c.k] ? "vacia" : ""}">${img ? `<img src="${esc(img)}" alt="" />` : it[c.k] ? `<span>${v(c.k)}</span>` : `<span>Sin ícono</span>`}</div>
           <input data-k="${c.k}" type="text" maxlength="8" value="${v(c.k)}" placeholder="Emoji" aria-label="Emoji" ${img ? "disabled" : ""} />
           <label class="btn btn-ghost btn-sm subir">
             ${img ? "Cambiar imagen" : "Subir imagen"}
             <input type="file" accept="image/*" data-subir="${c.kImg}" data-tipo="icono" hidden />
           </label>
           ${img ? `<button type="button" class="btn btn-ghost btn-sm" data-quitar="${c.kImg}">Usar emoji</button>` : ""}
+          ${img || it[c.k] ? `<button type="button" class="btn btn-ghost btn-sm" data-sinicono="${c.k}|${c.kImg}">Sin ícono</button>` : ""}
         </div>
-        <span class="ayuda">Imagen ${esc(api.MEDIDAS_IMAGEN.icono.texto)}. Se recorta al centro; un PNG con fondo transparente queda mejor.</span>
+        <span class="ayuda">Emoji, imagen (${esc(api.MEDIDAS_IMAGEN.icono.texto)}, se recorta al centro; un PNG con fondo transparente queda mejor) o «Sin ícono» para dejar solo el texto con el fondo.</span>
       </div>`;
   }
   if (c.tipo === "fondo") {
@@ -2728,6 +2730,13 @@ function editorLista({ titulo, ayuda, items, campos, nombreItem, alGuardar, conV
     if (muestra && fila) {
       leer();
       lista[i][muestra.dataset.k] = muestra.dataset.color;
+      pintar();
+      return;
+    }
+    const sinIcono = e.target.closest("[data-sinicono]");
+    if (sinIcono && fila) {
+      leer();
+      sinIcono.dataset.sinicono.split("|").forEach((k) => { lista[i][k] = ""; });
       pintar();
       return;
     }

@@ -2728,3 +2728,22 @@ input[type="range"].edad-slider {
     width: 100%;
   }
 }
+
+/* Tarjetas sin ícono: solo texto sobre el fondo */
+.icono-vista.vacia {
+  border-style: dashed;
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--muted);
+  padding: 2px;
+}
+
+.pilar:not(:has(.pilar-ico)) {
+  justify-content: center;
+}
+
+.pilar:not(:has(.pilar-ico)) b {
+  font-size: 1.5rem;
+}
