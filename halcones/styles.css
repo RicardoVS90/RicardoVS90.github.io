@@ -2762,3 +2762,16 @@ input[type="range"].edad-slider {
 .pilar.con-imagen .pilar-txt p {
   color: #fff;
 }
+
+/* Íconos ilustrados un poco más grandes en las tarjetas de actividades */
+.flip .frente .flip-ico.ico-img {
+  width: 84px;
+  height: 84px;
+}
+
+@media (max-width: 560px) {
+  .flip .frente .flip-ico.ico-img {
+    width: 70px;
+    height: 70px;
+  }
+}
