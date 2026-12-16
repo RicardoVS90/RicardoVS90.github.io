@@ -251,80 +251,107 @@ navToggle.addEventListener("click", () => {
   setDrawerOpen(!isOpen);
 });
 
-/* Cuenta regresiva Paraguay (UTC-3) al sábado 16:00 */
+/* Cuenta regresiva (hora de Paraguay, UTC-3). Día, hora y pausa salen de los ajustes. */
+const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+
+function aMinutos(texto, porDefecto) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(texto || "").trim());
+  if (!m) return porDefecto;
+  const v = Number(m[1]) * 60 + Number(m[2]);
+  return v >= 0 && v < 24 * 60 ? v : porDefecto;
+}
+
+function reunionConfig() {
+  const a = state.ajustes || {};
+  const d = Number(a.reunion_dia);
+  const dia = Number.isInteger(d) && d >= 0 && d <= 6 ? d : 6;
+  const ini = aMinutos(a.reunion_inicio, 16 * 60);
+  let fin = aMinutos(a.reunion_fin, 18 * 60);
+  if (fin <= ini) fin = Math.min(ini + 120, 24 * 60 - 1);
+  return { dia, ini, fin, pausado: String(a.reloj_pausado) === "true" };
+}
+
+function getHorario() {
+  return (state.ajustes?.horario || "").trim() || "Sábados de 16:00 a 18:00";
+}
+
 function getCountdownStatus(nowMs = Date.now()) {
+  const cfg = reunionConfig();
+  if (cfg.pausado) return { pausado: true, days: 0, hours: 0, minutes: 0, seconds: 0 };
+
   const py = new Date(nowMs - 3 * 3600e3);
   const dia = py.getUTCDay();
   const min = py.getUTCHours() * 60 + py.getUTCMinutes();
 
-  if (dia === 6 && min >= 16 * 60 && min < 18 * 60) {
+  if (dia === cfg.dia && min >= cfg.ini && min < cfg.fin) {
     return { enReunion: true };
   }
 
-  const obj = new Date(Date.UTC(py.getUTCFullYear(), py.getUTCMonth(), py.getUTCDate(), 16, 0, 0));
-  let faltan = (6 - dia + 7) % 7;
-  if (faltan === 0 && min >= 18 * 60) faltan = 7;
-  obj.setUTCDate(obj.getUTCDate() + faltan);
+  let faltan = (cfg.dia - dia + 7) % 7;
+  if (faltan === 0 && min >= cfg.fin) faltan = 7;
+  const obj = Date.UTC(py.getUTCFullYear(), py.getUTCMonth(), py.getUTCDate() + faltan, 0, 0, 0) + cfg.ini * 60000;
 
-  const s = Math.max(0, Math.floor((obj - py) / 1000));
-  const days = Math.floor(s / 86400);
-  const hours = Math.floor((s % 86400) / 3600);
-  const minutes = Math.floor((s % 3600) / 60);
-  const seconds = s % 60;
-
-  return { enReunion: false, days, hours, minutes, seconds };
+  const s = Math.max(0, Math.floor((obj - py.getTime()) / 1000));
+  return {
+    enReunion: false,
+    days: Math.floor(s / 86400),
+    hours: Math.floor((s % 86400) / 3600),
+    minutes: Math.floor((s % 3600) / 60),
+    seconds: s % 60,
+  };
 }
 
 function renderCountdownContent(container) {
   if (!container) return;
   const st = getCountdownStatus();
+  const modo = st.enReunion ? "ahora" : st.pausado ? "pausa" : "cuenta";
 
-  if (st.enReunion) {
-    container.className = "cuenta ahora";
-    container.setAttribute("role", "status");
-    container.innerHTML = `<span class="vivo"></span><b>¡Estamos reunidos ahora!</b> <span>Vení, todavía estás a tiempo.</span>`;
+  if (modo === "ahora") {
+    if (container.dataset.modo !== "ahora") {
+      container.dataset.modo = "ahora";
+      container.className = "cuenta ahora";
+      container.setAttribute("role", "status");
+      container.innerHTML = `<span class="vivo"></span><b>¡Estamos reunidos ahora!</b> <span>Vení, todavía estás a tiempo.</span>`;
+    }
     state.lastCountdownStr = "LIVE";
     return;
   }
 
   const pad = (n) => String(n).padStart(2, "0");
-  const nextHtml = `
-    <small>Próxima reunión en</small>
-    <div class="num">
-      <span><b id="cd-d">${st.days}</b><i id="cd-dl">${st.days === 1 ? "día" : "días"}</i></span>
-      <span><b id="cd-h">${pad(st.hours)}</b><i>horas</i></span>
-      <span><b id="cd-m">${pad(st.minutes)}</b><i>min</i></span>
-      <span><b id="cd-s">${pad(st.seconds)}</b><i>seg</i></span>
-    </div>
-  `;
+  const partes = [String(st.days), pad(st.hours), pad(st.minutes), pad(st.seconds)];
 
-  if (container.classList.contains("ahora") || !container.querySelector("#cd-s")) {
-    container.className = "cuenta";
+  if (container.dataset.modo !== modo) {
+    container.dataset.modo = modo;
+    container.className = modo === "pausa" ? "cuenta pausa" : "cuenta";
     container.removeAttribute("role");
-    container.innerHTML = nextHtml;
-  } else {
-    const prevParts = state.lastCountdownStr.split(":");
-    const nextParts = [String(st.days), pad(st.hours), pad(st.minutes), pad(st.seconds)];
-    const ids = ["cd-d", "cd-h", "cd-m", "cd-s"];
-
-    ids.forEach((id, i) => {
-      const el = container.querySelector(`#${id}`);
-      if (!el) return;
-      if (el.textContent !== nextParts[i]) {
-        el.textContent = nextParts[i];
-        if (!prefersReducedMotion() && prevParts.length === 4) {
-          el.classList.remove("cd-pop");
-          void el.offsetWidth;
-          el.classList.add("cd-pop");
-        }
-      }
-    });
-
-    const dl = container.querySelector("#cd-dl");
-    if (dl) dl.textContent = st.days === 1 ? "día" : "días";
+    container.innerHTML = `
+      <small>${modo === "pausa" ? "Reuniones en pausa" : "Próxima reunión en"}</small>
+      <div class="num">
+        <span><b id="cd-d">${partes[0]}</b><i id="cd-dl">${st.days === 1 ? "día" : "días"}</i></span>
+        <span><b id="cd-h">${partes[1]}</b><i>horas</i></span>
+        <span><b id="cd-m">${partes[2]}</b><i>min</i></span>
+        <span><b id="cd-s">${partes[3]}</b><i>seg</i></span>
+      </div>
+    `;
+    state.lastCountdownStr = partes.join(":");
+    return;
   }
 
-  state.lastCountdownStr = `${st.days}:${pad(st.hours)}:${pad(st.minutes)}:${pad(st.seconds)}`;
+  if (modo === "pausa") return;
+
+  ["cd-d", "cd-h", "cd-m", "cd-s"].forEach((id, i) => {
+    const el = container.querySelector(`#${id}`);
+    if (!el || el.textContent === partes[i]) return;
+    el.textContent = partes[i];
+    if (!prefersReducedMotion()) {
+      el.classList.remove("cd-pop");
+      void el.offsetWidth;
+      el.classList.add("cd-pop");
+    }
+  });
+  const dl = container.querySelector("#cd-dl");
+  if (dl) dl.textContent = st.days === 1 ? "día" : "días";
+  state.lastCountdownStr = partes.join(":");
 }
 
 function startCountdownLoop() {
@@ -629,12 +656,16 @@ async function render() {
     await renderInicio();
   } else if (route.name === "clubes") {
     renderClubes();
+  } else if ((route.name === "galeria" || route.name === "album") && !getSecciones().galeria && !state.sesion) {
+    mainEl.innerHTML = `<div class="container"><div class="page-head"><h1>Galería</h1></div><div class="notice notice-info">La galería no está disponible por ahora.</div></div>`;
   } else if (route.name === "galeria") {
     await renderGaleria();
   } else if (route.name === "album") {
     await renderAlbum(route.params.id);
   } else if (route.name === "sumate") {
     renderSumate();
+  } else if (route.name === "redes" && !getSecciones().redes) {
+    mainEl.innerHTML = `<div class="container"><div class="page-head"><h1>Redes</h1></div><div class="notice notice-info">Esta sección no está disponible por ahora.</div></div>`;
   } else if (route.name === "redes") {
     renderRedes();
   } else if (route.name === "panel") {
@@ -766,7 +797,7 @@ function bindAgeSlider({ animateInitial = false } = {}) {
           <span class="resultado-insignia">${esc(badgeText)}</span>
           <div style="font-size:0.9rem;font-weight:600;opacity:0.9;margin-top:4px">${esc(c[1])}</div>
           <h3>Clase ${esc(c[2])}</h3>
-          <p>¡Te esperamos los sábados de 16:00 a 18:00!</p>
+          <p>¡Te esperamos! ${esc(getHorario())}</p>
         </div>
       `;
     } else if (e < 6) {
@@ -816,12 +847,189 @@ function bindFlipCards() {
   });
 }
 
+/* Contenido editable desde el panel (con los textos originales como respaldo) */
+const ACTIVIDADES_BASE = ACTIVIDADES;
+const PASOS_BASE = [
+  { titulo: "Vení a conocernos", texto: "Vení un sábado de 16:00 a 18:00 a la iglesia y preguntá por la directiva del club." },
+  { titulo: "Completá la inscripción", texto: "Con los datos del chico y la autorización de mamá, papá o encargado." },
+  { titulo: "¡A la aventura!", texto: "Empezás a participar de las reuniones y actividades con tu unidad." },
+];
+const SECCIONES = [
+  { id: "pilares", nombre: "¿Qué es el club? (los cuatro aspectos)" },
+  { id: "clubes", nombre: "Dos clubes, según la edad" },
+  { id: "edad", nombre: "¿Qué clase te toca? (barra de edad)" },
+  { id: "actividades", nombre: "¿Qué hacemos? (tarjetas de actividades)" },
+  { id: "unirte", nombre: "¿Cómo me uno?" },
+  { id: "redes", nombre: "Redes (sección y página)" },
+  { id: "galeria", nombre: "Galería (página y menú)" },
+];
+const BIENVENIDA_BASE =
+  "Aventureros y Conquistadores: un lugar para crecer, hacer amigos, aprender cosas nuevas al aire libre y conocer a Jesús de cerca.";
+
+function getActividades() {
+  const v = api.ajusteJSON(state.ajustes, "actividades", null);
+  return Array.isArray(v) && v.length ? v.filter((a) => a && a.titulo) : ACTIVIDADES_BASE;
+}
+
+function getPasos() {
+  const v = api.ajusteJSON(state.ajustes, "pasos", null);
+  return Array.isArray(v) && v.length ? v.filter((p) => p && p.titulo) : PASOS_BASE;
+}
+
+function getSecciones() {
+  const v = api.ajusteJSON(state.ajustes, "secciones", {});
+  const r = {};
+  SECCIONES.forEach((s) => { r[s.id] = !(v && v[s.id] === false); });
+  return r;
+}
+
+/* Oculta del menú lo que el administrador apagó */
+function aplicarSecciones() {
+  const sec = getSecciones();
+  document.querySelectorAll('[data-route="/galeria"], .footer-links a[href="#/galeria"]').forEach((a) => {
+    a.style.display = sec.galeria ? "" : "none";
+  });
+  document.querySelectorAll('[data-route="/redes"], .footer-links a[href="#/redes"]').forEach((a) => {
+    a.style.display = sec.redes ? "" : "none";
+  });
+}
+
+function renderFlipsHtml() {
+  return `
+    <div class="flips revelar">
+      ${getActividades().map((act) => `
+        <button class="flip" type="button" aria-label="${esc(`${act.titulo}: ${act.dorso || ""}`)}">
+          <div class="in">
+            <div class="cara frente">
+              <span aria-hidden="true">${esc(act.ico || "⭐")}</span>
+              <b>${esc(act.titulo)}</b>
+              <i>Tocá para ver</i>
+            </div>
+            <div class="cara dorso">${esc(act.dorso || "")}</div>
+          </div>
+        </button>
+      `).join("")}
+    </div>
+  `;
+}
+
+function renderPasosHtml() {
+  return `
+    <div class="pasos revelar">
+      ${getPasos().map((p) => `
+        <div class="paso">
+          <b>${esc(p.titulo)}</b>
+          <p>${esc(p.texto || "")}</p>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
 /* 1. INICIO */
 async function renderInicio() {
   const aviso = (state.ajustes?.aviso || "").trim();
-  const horario = (state.ajustes?.horario || "").trim() || "Sábados de 16:00 a 18:00";
+  const horario = getHorario();
+  const titulo = (state.ajustes?.portada_titulo || "").trim() || "Club Halcones del Rey";
+  const bienvenida = (state.ajustes?.portada_bienvenida || "").trim() || BIENVENIDA_BASE;
+  const sec = getSecciones();
   const avRedes = buildSocialButtonsHtml("aventureros");
   const cqRedes = buildSocialButtonsHtml("conquistadores");
+  const olas = ["#f9e4ea", "#fff1c2"];
+  let nOla = 0;
+  const ola = () => waveDividerHtml(olas[nOla % 2], nOla++ % 2 === 1);
+
+  const bloques = [];
+
+  if (sec.pilares) {
+    bloques.push(`
+      <section class="section-block" aria-label="¿Qué es el club?">
+        <div class="container">
+          <h2 class="section-heading">¿Qué es el club?</h2>
+          <p class="lead">Es un ministerio de la Iglesia Adventista para niños y adolescentes, abierto a chicos de la iglesia y de la comunidad, que trabaja el desarrollo completo de cada chico:</p>
+          <div class="pilares revelar">
+            ${PILARES.map((p) => `
+              <div class="pilar">
+                <span class="pilar-ico" aria-hidden="true">${p.ico}</span>
+                <b>${esc(p.titulo)}</b>
+                <p>${esc(p.texto)}</p>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </section>
+    `);
+  }
+
+  if (sec.clubes) {
+    bloques.push(`
+      <section class="section-block" id="clubes" aria-label="Dos clubes, según la edad">
+        <div class="container">
+          <h2 class="section-heading">Dos clubes, según la edad</h2>
+          <p class="lead">Halcones del Rey reúne a los más chicos en Aventureros y a los más grandes en Conquistadores.</p>
+          ${renderClubCardsGrid()}
+        </div>
+      </section>
+    `);
+  }
+
+  if (sec.edad) bloques.push(renderAgeSliderSection());
+
+  if (sec.actividades) {
+    bloques.push(`
+      <section class="section-block" id="que-hacemos" aria-label="¿Qué hacemos?">
+        <div class="container">
+          <h2 class="section-heading">¿Qué hacemos?</h2>
+          <p class="lead">Algunas de las actividades del año. Tocá cada tarjeta para conocerla.</p>
+          ${renderFlipsHtml()}
+        </div>
+      </section>
+    `);
+  }
+
+  if (sec.unirte) {
+    bloques.push(`
+      <section class="section-block" id="unirte" aria-label="¿Cómo me uno?">
+        <div class="container">
+          <h2 class="section-heading">¿Cómo me uno?</h2>
+          <p class="lead">No hace falta ser miembro de la iglesia: cualquier chico o chica de la edad puede sumarse.</p>
+          ${renderPasosHtml()}
+          <p class="lead" style="margin-bottom:10px">Reuniones del club:</p>
+          <div class="horarios">
+            <span>🕓 <b>${esc(horario)}</b></span>
+          </div>
+          ${buildActionButtons({ incluirMasRecursos: true })}
+        </div>
+      </section>
+    `);
+  }
+
+  if (sec.redes) {
+    bloques.push(`
+      <section class="section-block" id="redes" aria-label="Seguinos en redes">
+        <div class="container">
+          <h2 class="section-heading">Seguinos en redes</h2>
+          <p class="lead">Cada club tiene sus propias redes, con fotos, videos y novedades de sus actividades.</p>
+          <div class="seguinos revelar">
+            <div class="s">
+              <img src="${esc(AV_LOGO)}" alt="Logo Aventureros" />
+              <div>
+                <b>Aventureros Halcones del Rey</b>
+                <div class="redes">${avRedes || `<span style="color:var(--muted);font-size:0.9rem">Pronto disponible</span>`}</div>
+              </div>
+            </div>
+            <div class="s">
+              <img src="${esc(CQ_LOGO)}" alt="Logo Conquistadores" />
+              <div>
+                <b>Conquistadores Halcones del Rey</b>
+                <div class="redes">${cqRedes || `<span style="color:var(--muted);font-size:0.9rem">Pronto disponible</span>`}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    `);
+  }
 
   mainEl.innerHTML = `
     <div class="camp-banner" id="campBanner">
@@ -839,13 +1047,13 @@ async function renderInicio() {
 
           <div class="hero-txt">
             <div class="kicker">Iglesia Adventista de Lambaré</div>
-            <h1>Club Halcones del Rey</h1>
-            <p class="bienvenida">Aventureros y Conquistadores: un lugar para crecer, hacer amigos, aprender cosas nuevas al aire libre y conocer a Jesús de cerca.</p>
+            <h1>${esc(titulo)}</h1>
+            <p class="bienvenida">${esc(bienvenida)}</p>
             <p class="reunion">🕓 Nos reunimos: <b>${esc(horario)}</b></p>
 
             <div class="cuenta" id="cuenta"></div>
 
-            ${buildActionButtons({ incluirUnirteLink: true, enPortada: true })}
+            ${buildActionButtons({ incluirUnirteLink: sec.unirte, enPortada: true })}
           </div>
         </div>
 
@@ -853,126 +1061,19 @@ async function renderInicio() {
       </div>
     </div>
 
-    <section class="section-block" aria-label="¿Qué es el club?">
-      <div class="container">
-        <h2 class="section-heading">¿Qué es el club?</h2>
-        <p class="lead">Es un ministerio de la Iglesia Adventista para niños y adolescentes, abierto a chicos de la iglesia y de la comunidad. Se reúne todos los sábados de 16:00 a 18:00 y trabaja el desarrollo completo de cada chico:</p>
-        <div class="pilares revelar">
-          ${PILARES.map(
-            (p) => `
-              <div class="pilar">
-                <span class="pilar-ico" aria-hidden="true">${p.ico}</span>
-                <b>${esc(p.titulo)}</b>
-                <p>${esc(p.texto)}</p>
-              </div>
-            `
-          ).join("")}
-        </div>
-      </div>
-    </section>
-
-    ${waveDividerHtml("#f9e4ea")}
-
-    <section class="section-block" id="clubes" aria-label="Dos clubes, según la edad">
-      <div class="container">
-        <h2 class="section-heading">Dos clubes, según la edad</h2>
-        <p class="lead">Halcones del Rey reúne a los más chicos en Aventureros y a los más grandes en Conquistadores.</p>
-        ${renderClubCardsGrid()}
-      </div>
-    </section>
-
-    ${waveDividerHtml("#fff1c2", true)}
-
-    ${renderAgeSliderSection()}
-
-    ${waveDividerHtml("#f9e4ea")}
-
-    <section class="section-block" id="que-hacemos" aria-label="¿Qué hacemos?">
-      <div class="container">
-        <h2 class="section-heading">¿Qué hacemos?</h2>
-        <p class="lead">Algunas de las actividades del año. Tocá cada tarjeta para conocerla.</p>
-        <div class="flips revelar">
-          ${ACTIVIDADES.map(
-            (act) => `
-              <button class="flip" type="button" aria-label="${esc(`${act.titulo}: ${act.dorso}`)}">
-                <div class="in">
-                  <div class="cara frente">
-                    <span aria-hidden="true">${act.ico}</span>
-                    <b>${esc(act.titulo)}</b>
-                    <i>Tocá para ver</i>
-                  </div>
-                  <div class="cara dorso">${esc(act.dorso)}</div>
-                </div>
-              </button>
-            `
-          ).join("")}
-        </div>
-      </div>
-    </section>
-
-    ${waveDividerHtml("#fff1c2", true)}
-
-    <section class="section-block" id="unirte" aria-label="¿Cómo me uno?">
-      <div class="container">
-        <h2 class="section-heading">¿Cómo me uno?</h2>
-        <p class="lead">No hace falta ser miembro de la iglesia: cualquier chico o chica de la edad puede sumarse.</p>
-        <div class="pasos revelar">
-          <div class="paso">
-            <b>Vení a conocernos</b>
-            <p>Vení un sábado de 16:00 a 18:00 a la iglesia y preguntá por la directiva del club.</p>
-          </div>
-          <div class="paso">
-            <b>Completá la inscripción</b>
-            <p>Con los datos del chico y la autorización de mamá, papá o encargado.</p>
-          </div>
-          <div class="paso">
-            <b>¡A la aventura!</b>
-            <p>Empezás a participar de las reuniones y actividades con tu unidad.</p>
-          </div>
-        </div>
-        <p class="lead" style="margin-bottom:10px">Reuniones del club:</p>
-        <div class="horarios">
-          <span>🕓 <b>${esc(horario)}</b></span>
-        </div>
-        ${buildActionButtons({ incluirMasRecursos: true })}
-      </div>
-    </section>
-
-    ${waveDividerHtml("#f9e4ea")}
-
-    <section class="section-block" id="redes" aria-label="Seguinos en redes">
-      <div class="container">
-        <h2 class="section-heading">Seguinos en redes</h2>
-        <p class="lead">Cada club tiene sus propias redes, con fotos, videos y novedades de sus actividades.</p>
-        <div class="seguinos revelar">
-          <div class="s">
-            <img src="${esc(AV_LOGO)}" alt="Logo Aventureros" />
-            <div>
-              <b>Aventureros Halcones del Rey</b>
-              <div class="redes">${avRedes || `<span style="color:var(--muted);font-size:0.9rem">Pronto disponible</span>`}</div>
-            </div>
-          </div>
-          <div class="s">
-            <img src="${esc(CQ_LOGO)}" alt="Logo Conquistadores" />
-            <div>
-              <b>Conquistadores Halcones del Rey</b>
-              <div class="redes">${cqRedes || `<span style="color:var(--muted);font-size:0.9rem">Pronto disponible</span>`}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+    ${bloques.map((b, i) => (i === 0 ? b : ola() + b)).join("")}
   `;
 
   startCountdownLoop();
   startCampamentoEffects();
-  bindAgeSlider({ animateInitial: false });
+  if (sec.edad) bindAgeSlider({ animateInitial: false });
   bindFlipCards();
   setupRevealObserver();
 }
 
 /* 2. LOS CLUBES */
 function renderClubes() {
+  const sec = getSecciones();
   mainEl.innerHTML = `
     <div class="container">
       <div class="page-head">
@@ -984,37 +1085,19 @@ function renderClubes() {
       ${renderClubCardsGrid()}
     </div>
 
-    ${waveDividerHtml("#fff1c2", true)}
+    ${sec.edad ? waveDividerHtml("#fff1c2", true) + renderAgeSliderSection() : ""}
 
-    ${renderAgeSliderSection()}
-
-    ${waveDividerHtml("#f9e4ea")}
-
+    ${sec.actividades ? `${waveDividerHtml("#f9e4ea")}
     <section class="section-block" aria-label="¿Qué hacemos?">
       <div class="container">
         <h2 class="section-heading">¿Qué hacemos?</h2>
         <p class="lead">Algunas de las actividades del año. Tocá cada tarjeta para conocerla.</p>
-        <div class="flips revelar">
-          ${ACTIVIDADES.map(
-            (act) => `
-              <button class="flip" type="button" aria-label="${esc(`${act.titulo}: ${act.dorso}`)}">
-                <div class="in">
-                  <div class="cara frente">
-                    <span aria-hidden="true">${act.ico}</span>
-                    <b>${esc(act.titulo)}</b>
-                    <i>Tocá para ver</i>
-                  </div>
-                  <div class="cara dorso">${esc(act.dorso)}</div>
-                </div>
-              </button>
-            `
-          ).join("")}
-        </div>
+        ${renderFlipsHtml()}
       </div>
-    </section>
+    </section>` : ""}
   `;
 
-  bindAgeSlider({ animateInitial: false });
+  if (sec.edad) bindAgeSlider({ animateInitial: false });
   bindFlipCards();
   setupRevealObserver();
 }
@@ -1407,7 +1490,7 @@ async function renderAlbum(id) {
 
 /* 5. SUMATE */
 function renderSumate() {
-  const horario = (state.ajustes?.horario || "").trim() || "Sábados de 16:00 a 18:00";
+  const horario = getHorario();
 
   mainEl.innerHTML = `
     <div class="container">
@@ -1416,20 +1499,7 @@ function renderSumate() {
         <p>No hace falta ser miembro de la iglesia: cualquier chico o chica de la edad puede sumarse.</p>
       </div>
 
-      <div class="pasos revelar">
-        <div class="paso">
-          <b>Vení a conocernos</b>
-          <p>Vení un sábado de 16:00 a 18:00 a la iglesia y preguntá por la directiva del club.</p>
-        </div>
-        <div class="paso">
-          <b>Completá la inscripción</b>
-          <p>Con los datos del chico y la autorización de mamá, papá o encargado.</p>
-        </div>
-        <div class="paso">
-          <b>¡A la aventura!</b>
-          <p>Empezás a participar de las reuniones y actividades con tu unidad.</p>
-        </div>
-      </div>
+      ${renderPasosHtml()}
 
       <p class="lead" style="margin-bottom:10px">Reuniones del club:</p>
       <div class="horarios">
@@ -1489,6 +1559,23 @@ function renderRedes() {
 }
 
 /* 7. PANEL (#/panel) */
+function puede(permiso) {
+  return Boolean(state.sesion && (state.sesion.esAdmin || state.sesion.permisos?.[permiso]));
+}
+
+function pestañasPanel() {
+  const t = [];
+  if (puede("galeria_crear") || puede("galeria_editar_todos")) t.push(["albumes", "Álbumes"]);
+  if (puede("anuncio_reloj") || puede("textos")) t.push(["portada", "Portada y reloj"]);
+  if (puede("textos")) t.push(["contenido", "Actividades y pasos"]);
+  if (puede("redes_contacto")) t.push(["redes", "Redes y contacto"]);
+  if (state.sesion?.esAdmin) {
+    t.push(["secciones", "Secciones"]);
+    t.push(["usuarios", "Usuarios y permisos"]);
+  }
+  return t;
+}
+
 async function renderPanel() {
   const needsPasswordSetup =
     state.eventoSesion === "INVITADO" || state.eventoSesion === "PASSWORD_RECOVERY";
@@ -1503,26 +1590,42 @@ async function renderPanel() {
     return;
   }
 
+  // Releer el usuario por si el administrador le cambió los permisos
+  try {
+    const fresco = await api.usuarioActual();
+    if (!fresco) {
+      state.sesion = null;
+      renderLoginPanel();
+      return;
+    }
+    state.sesion = fresco;
+  } catch { /* sin conexión: se usa lo que había */ }
+
   const user = state.sesion;
-  if (!user.esAdmin && (state.panelTab === "usuarios" || state.panelTab === "ajustes")) {
-    state.panelTab = "albumes";
-  }
+  const tabs = pestañasPanel();
+  const ids = tabs.map(([id]) => id);
+  if (state.panelTab === "editar" && !ids.includes("albumes")) state.panelTab = "";
+  if (state.panelTab !== "editar" && !ids.includes(state.panelTab)) state.panelTab = ids[0] || "";
 
   mainEl.innerHTML = `
     <div class="container">
       <div class="page-head" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
         <div>
           <h1>Panel</h1>
-          <p>Hola, <strong>${esc(user.nombre || user.correo)}</strong> (${user.esAdmin ? "Administrador" : "Editor"})</p>
+          <p>Hola, <strong>${esc(user.nombre || user.correo)}</strong> (${user.esAdmin ? "administrador" : "editor"})</p>
         </div>
         <button id="logoutBtn" type="button" class="btn btn-ghost btn-sm">Cerrar sesión</button>
       </div>
 
-      <div class="panel-tabs" role="tablist" aria-label="Secciones del panel">
-        <button type="button" class="chip ${state.panelTab === "albumes" || state.panelTab === "editar" ? "is-selected" : ""}" data-tab="albumes">Mis álbumes</button>
-        ${user.esAdmin ? `<button type="button" class="chip ${state.panelTab === "usuarios" ? "is-selected" : ""}" data-tab="usuarios">Usuarios</button>` : ""}
-        ${user.esAdmin ? `<button type="button" class="chip ${state.panelTab === "ajustes" ? "is-selected" : ""}" data-tab="ajustes">Ajustes</button>` : ""}
-      </div>
+      ${
+        tabs.length
+          ? `<div class="panel-tabs" role="tablist" aria-label="Secciones del panel">
+              ${tabs.map(([id, nombre]) => `
+                <button type="button" class="chip ${state.panelTab === id || (id === "albumes" && state.panelTab === "editar") ? "is-selected" : ""}" data-tab="${id}">${esc(nombre)}</button>
+              `).join("")}
+            </div>`
+          : ""
+      }
 
       <div id="panelContent"></div>
     </div>
@@ -1549,12 +1652,22 @@ async function renderPanel() {
     });
   });
 
-  if (state.panelTab === "editar" && state.albumEditandoId) {
+  const tab = state.panelTab;
+  if (!tabs.length) {
+    document.getElementById("panelContent").innerHTML =
+      `<div class="notice notice-info">Todavía no tenés permisos asignados. Pedile al administrador del club que te los active.</div>`;
+  } else if (tab === "editar" && state.albumEditandoId) {
     await renderEditarAlbum(state.albumEditandoId);
-  } else if (state.panelTab === "usuarios" && user.esAdmin) {
+  } else if (tab === "portada") {
+    renderPanelPortada();
+  } else if (tab === "contenido") {
+    renderPanelContenido();
+  } else if (tab === "redes") {
+    renderPanelRedes();
+  } else if (tab === "secciones") {
+    renderPanelSecciones();
+  } else if (tab === "usuarios") {
     await renderPanelUsuarios();
-  } else if (state.panelTab === "ajustes" && user.esAdmin) {
-    renderPanelAjustes();
   } else {
     state.panelTab = "albumes";
     await renderMisAlbumes();
@@ -1669,8 +1782,8 @@ function renderPasswordSetupPanel() {
 function puedeEditarAlbum(album) {
   const u = state.sesion;
   if (!u || !album) return false;
-  if (u.esAdmin) return true;
-  return album.creadoPor === u.id;
+  if (u.esAdmin || puede("galeria_editar_todos")) return true;
+  return puede("galeria_crear") && album.creadoPor === u.id;
 }
 
 async function renderMisAlbumes() {
@@ -1678,14 +1791,14 @@ async function renderMisAlbumes() {
   container.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px">
       <h2 style="margin:0;font-family:var(--font-display);font-size:1.35rem;color:var(--navy)">Álbumes</h2>
-      <button id="nuevoAlbumBtn" type="button" class="btn btn-oro btn-sm">Nuevo álbum</button>
+      ${puede("galeria_crear") ? `<button id="nuevoAlbumBtn" type="button" class="btn btn-oro btn-sm">Nuevo álbum</button>` : ""}
     </div>
     <div id="nuevoAlbumBox" style="margin-bottom:18px"></div>
     <div id="misAlbumesLista"><div class="notice notice-info">Cargando álbumes…</div></div>
   `;
 
   const nuevoBox = document.getElementById("nuevoAlbumBox");
-  document.getElementById("nuevoAlbumBtn").addEventListener("click", () => {
+  document.getElementById("nuevoAlbumBtn")?.addEventListener("click", () => {
     if (nuevoBox.innerHTML.trim()) {
       nuevoBox.innerHTML = "";
       return;
@@ -1755,7 +1868,7 @@ async function renderMisAlbumes() {
   try {
     const res = await api.listarAlbumes({ limite: 100, pagina: 0 });
     const todos = Array.isArray(res?.albumes) ? res.albumes : [];
-    const visibles = state.sesion.esAdmin
+    const visibles = state.sesion.esAdmin || puede("galeria_editar_todos")
       ? todos
       : todos.filter((a) => a.creadoPor === state.sesion.id);
 
@@ -1879,7 +1992,7 @@ async function renderEditarAlbum(albumId) {
 
         <div style="display:flex;flex-wrap:wrap;gap:10px">
           <button type="submit" class="btn btn-navy btn-sm">Guardar cambios</button>
-          <button type="button" id="togglePublishBtn" class="btn btn-oro btn-sm">${album.publicado ? "Pasar a borrador" : "Publicar"}</button>
+          ${puede("galeria_publicar") ? `<button type="button" id="togglePublishBtn" class="btn btn-oro btn-sm">${album.publicado ? "Pasar a borrador" : "Publicar"}</button>` : `<span class="ayuda">Un administrador lo publica cuando esté listo.</span>`}
           <button type="button" id="deleteAlbumBtn" class="btn btn-danger btn-sm">Borrar álbum</button>
         </div>
       </form>
@@ -1946,7 +2059,7 @@ async function renderEditarAlbum(albumId) {
     const statusBadge = document.getElementById("albumStatusBadge");
     let currentPublished = Boolean(album.publicado);
 
-    pubBtn.addEventListener("click", async () => {
+    pubBtn?.addEventListener("click", async () => {
       try {
         const nextPub = !currentPublished;
         await api.publicarAlbum(album.id, nextPub);
@@ -2182,12 +2295,13 @@ async function renderEditarAlbum(albumId) {
   }
 }
 
-/* Usuarios (solo admin) */
+/* Usuarios y permisos (solo administrador) */
 async function renderPanelUsuarios() {
   const container = document.getElementById("panelContent");
   container.innerHTML = `
     <form id="inviteUserForm" class="card form-grid" style="margin-bottom:20px">
-      <h2 style="margin:0;font-family:var(--font-display);font-size:1.25rem">Invitar usuario</h2>
+      <h2 class="panel-titulo">Invitar a alguien</h2>
+      <p class="ayuda">Le llega un correo para elegir su contraseña. Los editores nuevos empiezan pudiendo crear y publicar álbumes; después le ajustás los permisos acá abajo.</p>
       <div class="grid-3">
         <div class="field">
           <label for="invCorreo">Correo</label>
@@ -2200,12 +2314,12 @@ async function renderPanelUsuarios() {
         <div class="field">
           <label for="invRol">Rol</label>
           <select id="invRol">
-            <option value="editor">editor</option>
-            <option value="admin">admin</option>
+            <option value="editor">Editor</option>
+            <option value="admin">Administrador</option>
           </select>
         </div>
       </div>
-      <div><button type="submit" class="btn btn-navy btn-sm">Invitar</button></div>
+      <div><button type="submit" class="btn btn-navy btn-sm">Enviar invitación</button></div>
     </form>
     <div id="usuariosLista"><div class="notice notice-info">Cargando usuarios…</div></div>
   `;
@@ -2216,25 +2330,42 @@ async function renderPanelUsuarios() {
     try {
       const users = await api.listarUsuarios();
       listaEl.innerHTML = (users || [])
-        .map(
-          (u) => `
-            <div class="user-row" style="margin-bottom:10px">
-              <div>
-                <strong>${esc(u.nombre || u.correo)}</strong>
-                <div style="font-size:0.86rem;color:var(--muted)">${esc(u.correo)} · ${u.activo ? "Activo" : "Inactivo"}</div>
+        .map((u) => {
+          const esYo = u.id === state.sesion?.id;
+          const permisos = u.permisos || {};
+          return `
+            <div class="user-card ${u.activo ? "" : "inactivo"}" data-uid="${esc(u.id)}">
+              <div class="user-cabeza">
+                <div>
+                  <strong>${esc(u.nombre || u.correo)}${esYo ? " (vos)" : ""}</strong>
+                  <div class="ayuda">${esc(u.correo || "")} · ${u.activo ? "activo" : "desactivado"}</div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <select aria-label="Rol de ${esc(u.correo)}" data-rol-id="${esc(u.id)}" class="select-chico">
+                    <option value="editor" ${u.rol === "editor" ? "selected" : ""}>Editor</option>
+                    <option value="admin" ${u.rol === "admin" ? "selected" : ""}>Administrador</option>
+                  </select>
+                  <button type="button" class="btn btn-ghost btn-sm" data-toggle-active="${esc(u.id)}" data-next-active="${u.activo ? "false" : "true"}">
+                    ${u.activo ? "Desactivar" : "Activar"}
+                  </button>
+                </div>
               </div>
-              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                <select aria-label="Rol de ${esc(u.correo)}" data-rol-id="${esc(u.id)}" style="min-height:36px;border-radius:8px;border:1px solid var(--border);padding:0 8px">
-                  <option value="editor" ${u.rol === "editor" ? "selected" : ""}>editor</option>
-                  <option value="admin" ${u.rol === "admin" ? "selected" : ""}>admin</option>
-                </select>
-                <button type="button" class="btn btn-ghost btn-sm" data-toggle-active="${esc(u.id)}" data-next-active="${u.activo ? "false" : "true"}">
-                  ${u.activo ? "Desactivar" : "Activar"}
-                </button>
-              </div>
+              ${
+                u.rol === "admin"
+                  ? `<p class="ayuda" style="margin:10px 0 0">Los administradores pueden hacer todo.</p>`
+                  : `<fieldset class="permisos">
+                      <legend>Qué puede hacer</legend>
+                      ${api.PERMISOS.map((p) => `
+                        <label class="interruptor">
+                          <input type="checkbox" data-perm="${p.id}" ${permisos[p.id] ? "checked" : ""} />
+                          <span>${esc(p.nombre)}</span>
+                        </label>
+                      `).join("")}
+                    </fieldset>`
+              }
             </div>
-          `
-        )
+          `;
+        })
         .join("");
 
       listaEl.querySelectorAll("[data-rol-id]").forEach((sel) => {
@@ -2242,8 +2373,10 @@ async function renderPanelUsuarios() {
           try {
             await api.cambiarRol(sel.getAttribute("data-rol-id"), sel.value);
             showToast("Rol actualizado.");
+            await cargar();
           } catch (err) {
             showToast(err?.message || "No se pudo cambiar el rol.");
+            await cargar();
           }
         });
       });
@@ -2261,6 +2394,22 @@ async function renderPanelUsuarios() {
           }
         });
       });
+
+      listaEl.querySelectorAll(".user-card").forEach((card) => {
+        card.querySelectorAll("[data-perm]").forEach((chk) => {
+          chk.addEventListener("change", async () => {
+            const permisos = {};
+            card.querySelectorAll("[data-perm]").forEach((c) => { permisos[c.dataset.perm] = c.checked; });
+            try {
+              await api.cambiarPermisos(card.dataset.uid, permisos);
+              showToast("Permisos guardados.");
+            } catch (err) {
+              chk.checked = !chk.checked;
+              showToast(err?.message || "No se pudieron guardar los permisos.");
+            }
+          });
+        });
+      });
     } catch (e) {
       listaEl.innerHTML = `<div class="notice notice-error">${esc(e?.message || "No se pudieron cargar los usuarios.")}</div>`;
     }
@@ -2275,57 +2424,310 @@ async function renderPanelUsuarios() {
         rol: document.getElementById("invRol").value,
       });
       e.target.reset();
-      showToast(res?.yaExistia ? "El usuario ya existía; se actualizó." : "Invitación enviada.");
+      showToast(res?.yaExistia ? "Esa persona ya tenía cuenta: se actualizó su rol." : "Invitación enviada.");
       await cargar();
     } catch (err) {
-      showToast(err?.message || "No se pudo invitar.");
+      showToast(err?.message || "No se pudo enviar la invitación.");
     }
   });
 
   await cargar();
 }
 
-/* Ajustes (solo admin) */
-function renderPanelAjustes() {
+/* Guardar ajustes y refrescar lo que se ve */
+async function guardarYRefrescar(cambios, mensaje = "Cambios guardados.") {
+  await api.guardarAjustes(cambios);
+  Object.entries(cambios).forEach(([k, v]) => {
+    state.ajustes[k] = typeof v === "string" ? v : JSON.stringify(v);
+  });
+  aplicarSecciones();
+  showToast(mensaje);
+}
+
+/* Portada y reloj */
+function renderPanelPortada() {
   const container = document.getElementById("panelContent");
   const s = state.ajustes || {};
+  const cfg = reunionConfig();
+  const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
-  const fields = [
-    ["horario", "Horario"],
-    ["whatsapp", "WhatsApp (con código de país, sin + ni espacios: 595981123456)"],
-    ["mapa", "Mapa (enlace)"],
-    ["facebook_aventureros", "Facebook Aventureros"],
-    ["instagram_aventureros", "Instagram Aventureros"],
-    ["facebook_conquistadores", "Facebook Conquistadores"],
-    ["instagram_conquistadores", "Instagram Conquistadores"],
-    ["aviso", "Aviso"],
-  ];
+  const bloqueReloj = puede("anuncio_reloj")
+    ? `
+      <form id="relojForm" class="card form-grid" style="margin-bottom:20px">
+        <h2 class="panel-titulo">Reloj de la próxima reunión</h2>
+        <label class="interruptor">
+          <input type="checkbox" id="rjPausado" ${cfg.pausado ? "checked" : ""} />
+          <span>Pausar el reloj: en la portada se ve todo en cero</span>
+        </label>
+        <p class="ayuda">Usalo en épocas sin actividad (vacaciones, receso). Explicá el motivo en el anuncio de abajo.</p>
+        <div class="grid-3">
+          <div class="field">
+            <label for="rjDia">Día de reunión</label>
+            <select id="rjDia">
+              ${DIAS.map((d, i) => `<option value="${i}" ${cfg.dia === i ? "selected" : ""}>${d}</option>`).join("")}
+            </select>
+          </div>
+          <div class="field">
+            <label for="rjIni">Empieza</label>
+            <input id="rjIni" type="time" value="${hhmm(cfg.ini)}" required />
+          </div>
+          <div class="field">
+            <label for="rjFin">Termina</label>
+            <input id="rjFin" type="time" value="${hhmm(cfg.fin)}" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="rjHorario">Horario como se lee en la página</label>
+          <input id="rjHorario" type="text" value="${esc(s.horario || getHorario())}" placeholder="Sábados de 16:00 a 18:00" />
+        </div>
+        <div class="field">
+          <label for="rjAviso">Anuncio de la portada (vacío = no se muestra)</label>
+          <textarea id="rjAviso" placeholder="Ej.: Estamos de receso por las vacaciones de verano. Volvemos el sábado 7 de marzo.">${esc(s.aviso || "")}</textarea>
+        </div>
+        <div><button type="submit" class="btn btn-navy">Guardar reloj y anuncio</button></div>
+      </form>`
+    : "";
 
-  container.innerHTML = `
-    <form id="ajustesForm" class="card form-grid">
-      <h2 style="margin:0;font-family:var(--font-display);font-size:1.25rem">Ajustes del club</h2>
-      ${fields
-        .map(([key, label]) =>
-          key === "aviso"
-            ? `<div class="field"><label for="aj_${key}">${esc(label)}</label><textarea id="aj_${key}" name="${key}">${esc(s[key] || "")}</textarea></div>`
-            : `<div class="field"><label for="aj_${key}">${esc(label)}</label><input id="aj_${key}" name="${key}" type="text" value="${esc(s[key] || "")}" /></div>`
-        )
-        .join("")}
-      <div><button type="submit" class="btn btn-navy">Guardar ajustes</button></div>
-    </form>
-  `;
+  const bloqueTextos = puede("textos")
+    ? `
+      <form id="portadaForm" class="card form-grid">
+        <h2 class="panel-titulo">Textos de la portada</h2>
+        <div class="field">
+          <label for="ptTitulo">Título grande</label>
+          <input id="ptTitulo" type="text" maxlength="60" value="${esc(s.portada_titulo || "Club Halcones del Rey")}" />
+        </div>
+        <div class="field">
+          <label for="ptBienvenida">Texto de bienvenida</label>
+          <textarea id="ptBienvenida" maxlength="300">${esc(s.portada_bienvenida || BIENVENIDA_BASE)}</textarea>
+        </div>
+        <div><button type="submit" class="btn btn-navy">Guardar textos</button></div>
+      </form>`
+    : "";
 
-  document.getElementById("ajustesForm").addEventListener("submit", async (e) => {
+  container.innerHTML = bloqueReloj + bloqueTextos;
+
+  // Al cambiar día u hora, se propone el texto del horario («Miércoles de 19:00 a 21:00»)
+  const textoHorario = () => {
+    const d = DIAS[Number(document.getElementById("rjDia").value)];
+    const plural = d.endsWith("s") ? d : `${d}s`;
+    return `${plural} de ${document.getElementById("rjIni").value} a ${document.getElementById("rjFin").value}`;
+  };
+  ["rjDia", "rjIni", "rjFin"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("change", () => {
+      document.getElementById("rjHorario").value = textoHorario();
+    });
+  });
+
+  document.getElementById("relojForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const ini = document.getElementById("rjIni").value;
+    const fin = document.getElementById("rjFin").value;
+    if (aMinutos(fin, 0) <= aMinutos(ini, 0)) {
+      showToast("La hora de fin tiene que ser después de la de inicio.");
+      return;
+    }
+    const pausado = document.getElementById("rjPausado").checked;
+    const aviso = document.getElementById("rjAviso").value.trim();
+    try {
+      await guardarYRefrescar({
+        reloj_pausado: pausado ? "true" : "false",
+        reunion_dia: document.getElementById("rjDia").value,
+        reunion_inicio: ini,
+        reunion_fin: fin,
+        horario: document.getElementById("rjHorario").value.trim(),
+        aviso,
+      }, pausado && !aviso ? "Guardado. Recordá explicar la pausa en el anuncio." : "Reloj y anuncio guardados.");
+    } catch (err) {
+      showToast(err?.message || "No se pudo guardar.");
+    }
+  });
+
+  document.getElementById("portadaForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     try {
-      for (const [key] of fields) {
-        const val = document.getElementById(`aj_${key}`).value.trim();
-        await api.guardarAjuste(key, val);
-        state.ajustes[key] = val;
-      }
-      showToast("Ajustes guardados.");
+      await guardarYRefrescar({
+        portada_titulo: document.getElementById("ptTitulo").value.trim(),
+        portada_bienvenida: document.getElementById("ptBienvenida").value.trim(),
+      }, "Textos guardados.");
     } catch (err) {
-      showToast(err?.message || "No se pudieron guardar los ajustes.");
+      showToast(err?.message || "No se pudo guardar.");
+    }
+  });
+}
+
+/* Actividades y pasos: listas editables */
+function editorLista({ titulo, ayuda, items, campos, nombreItem, alGuardar }) {
+  const caja = document.createElement("div");
+  caja.className = "card form-grid";
+  caja.style.marginBottom = "20px";
+  let lista = items.map((x) => ({ ...x }));
+
+  const pintar = () => {
+    caja.innerHTML = `
+      <h2 class="panel-titulo">${esc(titulo)}</h2>
+      <p class="ayuda">${esc(ayuda)}</p>
+      <div class="lista-edit">
+        ${lista.map((it, i) => `
+          <div class="lista-item" data-i="${i}">
+            <div class="lista-campos">
+              ${campos.map((c) => c.largo
+                ? `<label class="field"><span>${esc(c.nombre)}</span><textarea data-k="${c.k}" maxlength="${c.max || 400}">${esc(it[c.k] || "")}</textarea></label>`
+                : `<label class="field ${c.corto ? "corto" : ""}"><span>${esc(c.nombre)}</span><input data-k="${c.k}" type="text" maxlength="${c.max || 80}" value="${esc(it[c.k] || "")}" /></label>`
+              ).join("")}
+            </div>
+            <div class="lista-acciones">
+              <button type="button" class="btn btn-ghost btn-sm" data-acc="arriba" aria-label="Subir" ${i === 0 ? "disabled" : ""}>▲</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-acc="abajo" aria-label="Bajar" ${i === lista.length - 1 ? "disabled" : ""}>▼</button>
+              <button type="button" class="btn btn-danger btn-sm" data-acc="quitar">Quitar</button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" class="btn btn-ghost btn-sm" data-acc="agregar">Agregar ${esc(nombreItem)}</button>
+        <button type="button" class="btn btn-navy" data-acc="guardar">Guardar</button>
+      </div>
+    `;
+  };
+
+  const leer = () => {
+    caja.querySelectorAll(".lista-item").forEach((fila) => {
+      const i = Number(fila.dataset.i);
+      fila.querySelectorAll("[data-k]").forEach((inp) => { lista[i][inp.dataset.k] = inp.value.trim(); });
+    });
+  };
+
+  caja.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-acc]");
+    if (!b) return;
+    leer();
+    const fila = b.closest(".lista-item");
+    const i = fila ? Number(fila.dataset.i) : -1;
+    const acc = b.dataset.acc;
+    if (acc === "arriba" && i > 0) [lista[i - 1], lista[i]] = [lista[i], lista[i - 1]];
+    else if (acc === "abajo" && i < lista.length - 1) [lista[i + 1], lista[i]] = [lista[i], lista[i + 1]];
+    else if (acc === "quitar") {
+      if (!confirm(`¿Quitar «${lista[i].titulo || nombreItem}»?`)) return;
+      lista.splice(i, 1);
+    } else if (acc === "agregar") lista.push(Object.fromEntries(campos.map((c) => [c.k, ""])));
+    else if (acc === "guardar") {
+      const limpia = lista.filter((x) => (x.titulo || "").trim());
+      if (!limpia.length) {
+        showToast(`Tiene que quedar al menos un ${nombreItem} con título.`);
+        return;
+      }
+      try {
+        await alGuardar(limpia);
+        lista = limpia;
+      } catch (err) {
+        showToast(err?.message || "No se pudo guardar.");
+      }
+    }
+    pintar();
+  });
+
+  pintar();
+  return caja;
+}
+
+function renderPanelContenido() {
+  const container = document.getElementById("panelContent");
+  container.innerHTML = "";
+  container.appendChild(editorLista({
+    titulo: "Actividades («¿Qué hacemos?»)",
+    ayuda: "Cada tarjeta muestra el ícono y el título, y al tocarla gira y muestra el texto. El ícono puede ser un emoji.",
+    items: getActividades(),
+    nombreItem: "actividad",
+    campos: [
+      { k: "ico", nombre: "Ícono", corto: true, max: 8 },
+      { k: "titulo", nombre: "Título", max: 40 },
+      { k: "dorso", nombre: "Texto al girar", largo: true, max: 160 },
+    ],
+    alGuardar: (l) => guardarYRefrescar({ actividades: l }, "Actividades guardadas."),
+  }));
+  container.appendChild(editorLista({
+    titulo: "Pasos para unirse («¿Cómo me uno?»)",
+    ayuda: "Se muestran numerados en el orden de esta lista.",
+    items: getPasos(),
+    nombreItem: "paso",
+    campos: [
+      { k: "titulo", nombre: "Título", max: 50 },
+      { k: "texto", nombre: "Explicación", largo: true, max: 240 },
+    ],
+    alGuardar: (l) => guardarYRefrescar({ pasos: l }, "Pasos guardados."),
+  }));
+}
+
+/* Redes y contacto */
+function renderPanelRedes() {
+  const container = document.getElementById("panelContent");
+  const s = state.ajustes || {};
+  const campos = [
+    ["whatsapp", "WhatsApp del club", "Con código de país, sin + ni espacios: 595981123456. Vacío = no aparece el botón «Escribinos»."],
+    ["mapa", "Enlace de Google Maps", "El botón «Cómo llegar» abre este enlace."],
+    ["facebook_aventureros", "Facebook de Aventureros", ""],
+    ["instagram_aventureros", "Instagram de Aventureros", ""],
+    ["facebook_conquistadores", "Facebook de Conquistadores", ""],
+    ["instagram_conquistadores", "Instagram de Conquistadores", ""],
+  ];
+  container.innerHTML = `
+    <form id="redesForm" class="card form-grid">
+      <h2 class="panel-titulo">Redes y contacto</h2>
+      ${campos.map(([k, nombre, ayuda]) => `
+        <div class="field">
+          <label for="rd_${k}">${esc(nombre)}</label>
+          <input id="rd_${k}" type="${k === "whatsapp" ? "tel" : "url"}" value="${esc(s[k] || "")}" />
+          ${ayuda ? `<span class="ayuda">${esc(ayuda)}</span>` : ""}
+        </div>
+      `).join("")}
+      <div><button type="submit" class="btn btn-navy">Guardar</button></div>
+    </form>
+  `;
+  document.getElementById("redesForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const cambios = {};
+    for (const [k] of campos) {
+      let v = document.getElementById(`rd_${k}`).value.trim();
+      if (k === "whatsapp") v = v.replace(/\D/g, "");
+      else if (v && !/^https?:\/\//i.test(v)) {
+        showToast("Los enlaces tienen que empezar con https://");
+        return;
+      }
+      cambios[k] = v;
+    }
+    try {
+      await guardarYRefrescar(cambios, "Redes y contacto guardados.");
+    } catch (err) {
+      showToast(err?.message || "No se pudo guardar.");
+    }
+  });
+}
+
+/* Secciones visibles (solo administrador) */
+function renderPanelSecciones() {
+  const container = document.getElementById("panelContent");
+  const sec = getSecciones();
+  container.innerHTML = `
+    <form id="seccionesForm" class="card form-grid">
+      <h2 class="panel-titulo">Secciones visibles</h2>
+      <p class="ayuda">Lo que apagues deja de verse en la página. Nada se borra: lo podés volver a encender cuando quieras.</p>
+      ${SECCIONES.map((s) => `
+        <label class="interruptor">
+          <input type="checkbox" data-sec="${s.id}" ${sec[s.id] ? "checked" : ""} />
+          <span>${esc(s.nombre)}</span>
+        </label>
+      `).join("")}
+      <div><button type="submit" class="btn btn-navy">Guardar</button></div>
+    </form>
+  `;
+  document.getElementById("seccionesForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const v = {};
+    container.querySelectorAll("[data-sec]").forEach((c) => { v[c.dataset.sec] = c.checked; });
+    try {
+      await guardarYRefrescar({ secciones: v }, "Secciones guardadas.");
+    } catch (err) {
+      showToast(err?.message || "No se pudo guardar.");
     }
   });
 }
@@ -2339,6 +2741,7 @@ async function init() {
     if (aj && typeof aj === "object") {
       state.ajustes = { ...state.ajustes, ...aj };
     }
+    aplicarSecciones();
   } catch {
     // Mantiene valores por defecto si aún no hay conexión
   }

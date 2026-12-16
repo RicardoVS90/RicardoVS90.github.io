@@ -47,6 +47,26 @@ export const CATEGORIAS = [
   { id: "general",        nombre: "General" },
 ];
 
+// Permisos que el administrador puede dar o quitar a cada editor
+export const PERMISOS = [
+  { id: "galeria_crear",        nombre: "Crear álbumes y subir fotos y videos" },
+  { id: "galeria_publicar",     nombre: "Publicar álbumes o pasarlos a borrador" },
+  { id: "galeria_editar_todos", nombre: "Editar y borrar álbumes de otros" },
+  { id: "anuncio_reloj",        nombre: "Anuncio, horario y reloj de la portada" },
+  { id: "textos",               nombre: "Textos de la portada, actividades y pasos" },
+  { id: "redes_contacto",       nombre: "WhatsApp, mapa y redes" },
+];
+
+// Qué permiso hace falta para cambiar cada ajuste (null = solo administrador).
+// Es la misma regla que aplica la base de datos.
+export function permisoDeAjuste(clave) {
+  if (["aviso", "horario", "reloj_pausado", "reunion_dia", "reunion_inicio", "reunion_fin"].includes(clave))
+    return "anuncio_reloj";
+  if (["portada_titulo", "portada_bienvenida", "actividades", "pasos"].includes(clave)) return "textos";
+  if (clave === "whatsapp" || clave === "mapa" || /^(facebook|instagram)_/.test(clave)) return "redes_contacto";
+  return null;
+}
+
 // ---------------------------------------------------------------------
 //  Errores en español
 // ---------------------------------------------------------------------
@@ -63,6 +83,7 @@ function traducir(err) {
   if (/rate limit|too many/i.test(m)) return "Demasiados intentos. Esperá un rato.";
   if (/payload too large|exceeded the maximum/i.test(m)) return "El archivo es demasiado grande.";
   if (/check constraint/i.test(m)) return "Algún dato no es válido.";
+  if (/No tenés permiso|Solo un administrador|al menos un administrador/i.test(m)) return m.replace(/^.*?(No tenés|Solo un|Tiene que)/, "$1");
   return m || "Ocurrió un error inesperado.";
 }
 
@@ -92,19 +113,25 @@ export async function cerrarSesion() {
 
 /**
  * Usuario conectado o null.
- * { id, correo, nombre, rol: "admin"|"editor", esAdmin, esEditor }
+ * { id, correo, nombre, rol: "admin"|"editor", esAdmin, esEditor, permisos, puede(permiso) }
  * Devuelve null si no hay sesión o si la cuenta está desactivada.
  */
 export async function usuarioActual() {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) return null;
   const { data: p } = await supabase
-    .from("perfiles").select("id, nombre, correo, rol, activo")
+    .from("perfiles").select("id, nombre, correo, rol, activo, permisos")
     .eq("id", session.user.id).maybeSingle();
   if (!p || !p.activo) return null;
+  const esAdmin = p.rol === "admin";
+  const permisos = esAdmin
+    ? Object.fromEntries(PERMISOS.map((x) => [x.id, true]))
+    : { ...(p.permisos || {}) };
   return {
     id: p.id, correo: p.correo || session.user.email, nombre: p.nombre, rol: p.rol,
-    esAdmin: p.rol === "admin", esEditor: true,
+    esAdmin, esEditor: true, permisos,
+    /** usuario.puede("galeria_crear") → true/false */
+    puede: (permiso) => esAdmin || !!permisos[permiso],
   };
 }
 
@@ -157,9 +184,31 @@ export async function leerAjustes() {
   return Object.fromEntries(filas.map((f) => [f.clave, f.valor]));
 }
 
-/** Solo administrador. */
+/** Guarda un ajuste. Hace falta el permiso que indica permisoDeAjuste(clave). */
 export async function guardarAjuste(clave, valor) {
-  revisar(await supabase.from("ajustes").upsert({ clave, valor: String(valor ?? "") }));
+  const v = typeof valor === "string" ? valor : JSON.stringify(valor ?? "");
+  const filas = revisar(await supabase.from("ajustes").upsert({ clave, valor: v }).select("clave"));
+  if (!filas?.length) throw new Error("No tenés permiso para cambiar esto.");
+}
+
+/** Guarda varios ajustes juntos: guardarAjustes({ aviso: "…", reloj_pausado: true }) */
+export async function guardarAjustes(cambios) {
+  const filas = Object.entries(cambios).map(([clave, valor]) => ({
+    clave, valor: typeof valor === "string" ? valor : JSON.stringify(valor ?? ""),
+  }));
+  if (!filas.length) return;
+  const res = revisar(await supabase.from("ajustes").upsert(filas).select("clave"));
+  if ((res?.length || 0) < filas.length) throw new Error("No tenés permiso para cambiar alguno de estos datos.");
+}
+
+/** Lee un ajuste guardado como JSON (actividades, pasos, secciones), con valor por defecto. */
+export function ajusteJSON(ajustes, clave, porDefecto) {
+  try {
+    const v = JSON.parse(ajustes?.[clave] ?? "");
+    return v ?? porDefecto;
+  } catch {
+    return porDefecto;
+  }
 }
 
 /** Enlace de WhatsApp con mensaje armado. numero: 595981123456 */
@@ -397,10 +446,10 @@ export async function reordenarMedios(idsEnOrden) {
 //  Usuarios (solo administrador)
 // ---------------------------------------------------------------------
 
-/** [{ id, nombre, correo, rol, activo, creado }] */
+/** [{ id, nombre, correo, rol, activo, permisos, creado }] */
 export async function listarUsuarios() {
   return revisar(await supabase.from("perfiles")
-    .select("id, nombre, correo, rol, activo, creado").order("nombre"));
+    .select("id, nombre, correo, rol, activo, permisos, creado").order("nombre"));
 }
 
 /**
@@ -424,6 +473,13 @@ export async function cambiarRol(id, rol) {
   if (rol !== "admin" && rol !== "editor") throw new Error("Rol no válido.");
   const f = revisar(await supabase.from("perfiles").update({ rol }).eq("id", id).select("id"));
   if (!f.length) throw new Error("No tenés permiso para cambiar roles.");
+}
+
+/** Cambia los permisos de un editor. permisos: { galeria_crear: true, textos: false, … } */
+export async function cambiarPermisos(id, permisos) {
+  const limpio = Object.fromEntries(PERMISOS.map((p) => [p.id, !!permisos?.[p.id]]));
+  const f = revisar(await supabase.from("perfiles").update({ permisos: limpio }).eq("id", id).select("id"));
+  if (!f.length) throw new Error("No tenés permiso para cambiar permisos.");
 }
 
 /** Activa o desactiva una cuenta (desactivada = no puede entrar al panel). */

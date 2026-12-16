@@ -2310,3 +2310,186 @@ input[type="range"].edad-slider {
   box-shadow: 4px 4px 0 #2a0812;
   font-weight: 600;
 }
+
+/* =====================================================================
+   v4 · Portada verde, barra de edad negra y panel ampliado
+   ===================================================================== */
+.camp-banner {
+  background:
+    linear-gradient(90deg, rgba(6, 64, 43, 0.97) 0%, rgba(6, 64, 43, 0.9) 30%, rgba(6, 64, 43, 0.45) 60%, rgba(6, 64, 43, 0.05) 100%),
+    var(--cabecera) right center / cover no-repeat,
+    #06402b;
+}
+
+@media (max-width: 820px) {
+  .camp-banner {
+    background:
+      linear-gradient(180deg, rgba(6, 64, 43, 0.8) 0%, rgba(6, 64, 43, 0.92) 60%, #06402b 100%),
+      var(--cabecera) 70% center / cover no-repeat,
+      #06402b;
+  }
+}
+
+.kicker { box-shadow: 3px 3px 0 #022116; }
+.hero-txt h1 { text-shadow: 4px 4px 0 #022116; }
+.camp-banner .btn-oro { box-shadow: 3px 3px 0 #022116; }
+.hero-txt .bienvenida { color: #e3f1ea; }
+
+.sello {
+  box-shadow:
+    0 0 0 6px var(--gold),
+    0 0 0 9px #022116,
+    8px 10px 0 9px rgba(2, 33, 22, 0.45);
+}
+
+.cuenta {
+  background: rgba(2, 33, 22, 0.55);
+}
+
+.cuenta.pausa .num b {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.cuenta.pausa small {
+  color: #fff;
+}
+
+/* Barra de edad y número en negro */
+.edadval,
+.edadval small {
+  color: #000;
+}
+
+input[type="range"].edad-slider {
+  accent-color: #000;
+}
+
+/* ---------- Panel ---------- */
+.panel-titulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.35rem;
+  color: var(--ink);
+}
+
+.ayuda {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.interruptor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.interruptor input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--aven);
+  flex: none;
+}
+
+.lista-edit {
+  display: grid;
+  gap: 12px;
+}
+
+.lista-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  background: var(--bg);
+}
+
+.lista-campos {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 10px;
+}
+
+.lista-campos .field {
+  grid-column: span 2;
+}
+
+.lista-campos .field.corto {
+  grid-column: span 1;
+}
+
+.lista-campos .field.corto + .field:not(.corto) {
+  grid-column: span 1;
+}
+
+.lista-campos .field > span {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.lista-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+@media (max-width: 560px) {
+  .lista-item {
+    flex-direction: column;
+  }
+  .lista-acciones {
+    flex-direction: row;
+  }
+}
+
+.user-card {
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: #fff;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.user-card.inactivo {
+  opacity: 0.65;
+}
+
+.user-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.permisos {
+  margin: 12px 0 0;
+  border: 1.5px dashed var(--border);
+  border-radius: 12px;
+  padding: 8px 12px 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 2px 14px;
+}
+
+.permisos legend {
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 0 6px;
+}
+
+.select-chico {
+  min-height: 36px;
+  border-radius: 8px;
+  border: 1.5px solid var(--ink);
+  padding: 0 8px;
+  background: #fff;
+}
