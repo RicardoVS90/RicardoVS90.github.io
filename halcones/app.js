@@ -732,8 +732,7 @@ function renderAgeSliderSection() {
   return `
     <section class="section-block" id="edad" aria-label="Selector de edad">
       <div class="container">
-        <h2 class="section-heading">¿Qué clase te toca?</h2>
-        <p class="lead">Mové la barra con tu edad y descubrí tu club y tu clase.</p>
+        ${cabeceraSeccion("edad")}
         <div class="edadbox revelar">
           <div>
             <label for="edadIn">Tengo…</label>
@@ -900,8 +899,8 @@ function renderFlipsHtml() {
       ${getActividades().map((act) => `
         <button class="flip" type="button" aria-label="${esc(`${act.titulo}: ${act.dorso || ""}`)}">
           <div class="in">
-            <div class="cara frente">
-              <span aria-hidden="true">${esc(act.ico || "⭐")}</span>
+            <div class="cara frente ${act.fondo_imagen ? "con-imagen" : ""}" style="${estiloTarjeta(act)}">
+              ${iconoHtml(act, "flip-ico")}
               <b>${esc(act.titulo)}</b>
               <i>Tocá para ver</i>
             </div>
@@ -920,6 +919,87 @@ function renderPasosHtml() {
         <div class="paso">
           <b>${esc(p.titulo)}</b>
           <p>${esc(p.texto || "")}</p>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+/* ---------- Contenido editable: aspectos, textos de secciones, íconos y fondos ---------- */
+const TEXTOS_SECCIONES_BASE = {
+  pilares: { titulo: "¿Qué es el club?", texto: "Es un ministerio de la Iglesia Adventista para niños y adolescentes, abierto a chicos de la iglesia y de la comunidad, que trabaja el desarrollo completo de cada chico:" },
+  clubes: { titulo: "Dos clubes, según la edad", texto: "Halcones del Rey reúne a los más chicos en Aventureros y a los más grandes en Conquistadores." },
+  edad: { titulo: "¿Qué clase te toca?", texto: "Mové la barra con tu edad y descubrí tu club y tu clase." },
+  actividades: { titulo: "¿Qué hacemos?", texto: "Algunas de las actividades del año. Tocá cada tarjeta para conocerla." },
+  unirte: { titulo: "¿Cómo me uno?", texto: "No hace falta ser miembro de la iglesia: cualquier chico o chica de la edad puede sumarse." },
+  redes: { titulo: "Seguinos en redes", texto: "Cada club tiene sus propias redes, con fotos, videos y novedades de sus actividades." },
+};
+
+function textoSeccion(id) {
+  const v = api.ajusteJSON(state.ajustes, "textos_secciones", {});
+  const base = TEXTOS_SECCIONES_BASE[id] || { titulo: "", texto: "" };
+  const t = (v && v[id]) || {};
+  return {
+    titulo: (t.titulo || "").trim() || base.titulo,
+    texto: typeof t.texto === "string" ? t.texto.trim() : base.texto,
+  };
+}
+
+function cabeceraSeccion(id) {
+  const t = textoSeccion(id);
+  return `
+    <h2 class="section-heading">${esc(t.titulo)}</h2>
+    ${t.texto ? `<p class="lead">${esc(t.texto)}</p>` : ""}
+  `;
+}
+
+function getPilares() {
+  const v = api.ajusteJSON(state.ajustes, "pilares", null);
+  return Array.isArray(v) && v.length ? v.filter((p) => p && p.titulo) : PILARES.map((p) => ({ ...p }));
+}
+
+const COLOR_OK = /^#[0-9a-f]{6}$/i;
+
+/* Texto oscuro o claro según lo oscuro que sea el fondo */
+function colorTextoPara(hex) {
+  if (!COLOR_OK.test(hex || "")) return "";
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => {
+    const x = c / 255;
+    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  });
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return lum < 0.36 ? "#ffffff" : "";
+}
+
+function estiloTarjeta(it) {
+  const estilos = [];
+  if (COLOR_OK.test(it.fondo || "")) {
+    estilos.push(`background-color:${it.fondo}`);
+    const t = colorTextoPara(it.fondo);
+    if (t && !it.fondo_imagen) estilos.push(`--texto-tarjeta:${t}`);
+  }
+  const img = sanitizeUrl(it.fondo_imagen || "");
+  if (img) estilos.push(`background-image:url('${img.replace(/'/g, "%27")}');background-size:cover;background-position:center`);
+  return estilos.join(";");
+}
+
+function iconoHtml(it, clase) {
+  const img = sanitizeUrl(it.imagen || "");
+  if (img) return `<img class="${clase} ico-img" src="${esc(img)}" alt="" loading="lazy" />`;
+  return `<span class="${clase}" aria-hidden="true">${esc(it.ico || "⭐")}</span>`;
+}
+
+function renderPilaresHtml() {
+  return `
+    <div class="pilares revelar">
+      ${getPilares().map((p) => `
+        <div class="pilar ${p.fondo_imagen ? "con-imagen" : ""}" style="${estiloTarjeta(p)}">
+          ${iconoHtml(p, "pilar-ico")}
+          <div class="pilar-txt">
+            <b>${esc(p.titulo)}</b>
+            <p>${esc(p.texto || "")}</p>
+          </div>
         </div>
       `).join("")}
     </div>
@@ -945,17 +1025,8 @@ async function renderInicio() {
     bloques.push(`
       <section class="section-block" aria-label="¿Qué es el club?">
         <div class="container">
-          <h2 class="section-heading">¿Qué es el club?</h2>
-          <p class="lead">Es un ministerio de la Iglesia Adventista para niños y adolescentes, abierto a chicos de la iglesia y de la comunidad, que trabaja el desarrollo completo de cada chico:</p>
-          <div class="pilares revelar">
-            ${PILARES.map((p) => `
-              <div class="pilar">
-                <span class="pilar-ico" aria-hidden="true">${p.ico}</span>
-                <b>${esc(p.titulo)}</b>
-                <p>${esc(p.texto)}</p>
-              </div>
-            `).join("")}
-          </div>
+          ${cabeceraSeccion("pilares")}
+          ${renderPilaresHtml()}
         </div>
       </section>
     `);
@@ -965,8 +1036,7 @@ async function renderInicio() {
     bloques.push(`
       <section class="section-block" id="clubes" aria-label="Dos clubes, según la edad">
         <div class="container">
-          <h2 class="section-heading">Dos clubes, según la edad</h2>
-          <p class="lead">Halcones del Rey reúne a los más chicos en Aventureros y a los más grandes en Conquistadores.</p>
+          ${cabeceraSeccion("clubes")}
           ${renderClubCardsGrid()}
         </div>
       </section>
@@ -979,8 +1049,7 @@ async function renderInicio() {
     bloques.push(`
       <section class="section-block" id="que-hacemos" aria-label="¿Qué hacemos?">
         <div class="container">
-          <h2 class="section-heading">¿Qué hacemos?</h2>
-          <p class="lead">Algunas de las actividades del año. Tocá cada tarjeta para conocerla.</p>
+          ${cabeceraSeccion("actividades")}
           ${renderFlipsHtml()}
         </div>
       </section>
@@ -991,8 +1060,7 @@ async function renderInicio() {
     bloques.push(`
       <section class="section-block" id="unirte" aria-label="¿Cómo me uno?">
         <div class="container">
-          <h2 class="section-heading">¿Cómo me uno?</h2>
-          <p class="lead">No hace falta ser miembro de la iglesia: cualquier chico o chica de la edad puede sumarse.</p>
+          ${cabeceraSeccion("unirte")}
           ${renderPasosHtml()}
           <p class="lead" style="margin-bottom:10px">Reuniones del club:</p>
           <div class="horarios">
@@ -1008,8 +1076,7 @@ async function renderInicio() {
     bloques.push(`
       <section class="section-block" id="redes" aria-label="Seguinos en redes">
         <div class="container">
-          <h2 class="section-heading">Seguinos en redes</h2>
-          <p class="lead">Cada club tiene sus propias redes, con fotos, videos y novedades de sus actividades.</p>
+          ${cabeceraSeccion("redes")}
           <div class="seguinos revelar">
             <div class="s">
               <img src="${esc(AV_LOGO)}" alt="Logo Aventureros" />
@@ -1090,8 +1157,7 @@ function renderClubes() {
     ${sec.actividades ? `${waveDividerHtml("#f9e4ea")}
     <section class="section-block" aria-label="¿Qué hacemos?">
       <div class="container">
-        <h2 class="section-heading">¿Qué hacemos?</h2>
-        <p class="lead">Algunas de las actividades del año. Tocá cada tarjeta para conocerla.</p>
+        ${cabeceraSeccion("actividades")}
         ${renderFlipsHtml()}
       </div>
     </section>` : ""}
@@ -1495,8 +1561,8 @@ function renderSumate() {
   mainEl.innerHTML = `
     <div class="container">
       <div class="page-head">
-        <h1>¿Cómo me uno?</h1>
-        <p>No hace falta ser miembro de la iglesia: cualquier chico o chica de la edad puede sumarse.</p>
+        <h1>${esc(textoSeccion("unirte").titulo)}</h1>
+        ${textoSeccion("unirte").texto ? `<p>${esc(textoSeccion("unirte").texto)}</p>` : ""}
       </div>
 
       ${renderPasosHtml()}
@@ -1532,8 +1598,8 @@ function renderRedes() {
   mainEl.innerHTML = `
     <div class="container">
       <div class="page-head">
-        <h1>Seguinos en redes</h1>
-        <p>Cada club tiene sus propias redes, con fotos, videos y novedades de sus actividades.</p>
+        <h1>${esc(textoSeccion("redes").titulo)}</h1>
+        ${textoSeccion("redes").texto ? `<p>${esc(textoSeccion("redes").texto)}</p>` : ""}
       </div>
 
       <div class="seguinos revelar">
@@ -1567,7 +1633,7 @@ function pestañasPanel() {
   const t = [];
   if (puede("galeria_crear") || puede("galeria_editar_todos")) t.push(["albumes", "Álbumes"]);
   if (puede("anuncio_reloj") || puede("textos")) t.push(["portada", "Portada y reloj"]);
-  if (puede("textos")) t.push(["contenido", "Actividades y pasos"]);
+  if (puede("textos")) t.push(["contenido", "Contenido"]);
   if (puede("redes_contacto")) t.push(["redes", "Redes y contacto"]);
   if (state.sesion?.esAdmin) {
     t.push(["secciones", "Secciones"]);
@@ -2555,12 +2621,69 @@ function renderPanelPortada() {
   });
 }
 
-/* Actividades y pasos: listas editables */
-function editorLista({ titulo, ayuda, items, campos, nombreItem, alGuardar }) {
+/* Listas editables: textos, íconos (emoji o imagen) y fondos (color o imagen) */
+const COLORES_FONDO = [
+  ["#ffffff", "Blanco"], ["#fffaf0", "Crema"], ["#f9e4ea", "Rosa vino"], ["#fff1c2", "Amarillo suave"],
+  ["#e3f1ea", "Verde suave"], ["#e3f0fb", "Celeste"], ["#efe7fb", "Lila"],
+  ["#6e1a33", "Vino"], ["#f5be1e", "Amarillo"], ["#06402b", "Verde"],
+];
+
+function campoEditorHtml(c, it) {
+  const v = (k) => esc(it[k] || "");
+  if (c.tipo === "largo") {
+    return `<label class="field ancho"><span>${esc(c.nombre)}</span><textarea data-k="${c.k}" maxlength="${c.max || 400}">${v(c.k)}</textarea></label>`;
+  }
+  if (c.tipo === "icono") {
+    const img = sanitizeUrl(it[c.kImg] || "");
+    return `
+      <div class="field ancho campo-icono">
+        <span>${esc(c.nombre)}</span>
+        <div class="icono-fila">
+          <div class="icono-vista">${img ? `<img src="${esc(img)}" alt="" />` : `<span>${v(c.k) || "⭐"}</span>`}</div>
+          <input data-k="${c.k}" type="text" maxlength="8" value="${v(c.k)}" placeholder="Emoji" aria-label="Emoji" ${img ? "disabled" : ""} />
+          <label class="btn btn-ghost btn-sm subir">
+            ${img ? "Cambiar imagen" : "Subir imagen"}
+            <input type="file" accept="image/*" data-subir="${c.kImg}" data-tipo="icono" hidden />
+          </label>
+          ${img ? `<button type="button" class="btn btn-ghost btn-sm" data-quitar="${c.kImg}">Usar emoji</button>` : ""}
+        </div>
+        <span class="ayuda">Imagen ${esc(api.MEDIDAS_IMAGEN.icono.texto)}. Se recorta al centro; un PNG con fondo transparente queda mejor.</span>
+      </div>`;
+  }
+  if (c.tipo === "fondo") {
+    const color = COLOR_OK.test(it[c.k] || "") ? it[c.k] : "#ffffff";
+    const img = sanitizeUrl(it[c.kImg] || "");
+    return `
+      <div class="field ancho campo-fondo">
+        <span>${esc(c.nombre)}</span>
+        <div class="muestras" role="group" aria-label="Color de fondo">
+          ${COLORES_FONDO.map(([hex, nombre]) => `
+            <button type="button" class="muestra ${color.toLowerCase() === hex ? "activa" : ""}" style="background:${hex}" data-color="${hex}" data-k="${c.k}" title="${nombre}" aria-label="${nombre}"></button>
+          `).join("")}
+          <label class="muestra-libre" title="Otro color">
+            <input type="color" value="${color}" data-colorlibre="${c.k}" aria-label="Otro color" />
+          </label>
+        </div>
+        <div class="icono-fila">
+          ${img ? `<div class="fondo-vista" style="background-image:url('${esc(img)}')"></div>` : ""}
+          <label class="btn btn-ghost btn-sm subir">
+            ${img ? "Cambiar imagen de fondo" : "Poner imagen de fondo"}
+            <input type="file" accept="image/*" data-subir="${c.kImg}" data-tipo="fondo" hidden />
+          </label>
+          ${img ? `<button type="button" class="btn btn-ghost btn-sm" data-quitar="${c.kImg}">Quitar imagen</button>` : ""}
+        </div>
+        <span class="ayuda">Imagen ${esc(api.MEDIDAS_IMAGEN.fondo.texto)}. Con imagen, el texto va sobre un recuadro blanco para que se lea.</span>
+      </div>`;
+  }
+  return `<label class="field ${c.corto ? "corto" : "ancho"}"><span>${esc(c.nombre)}</span><input data-k="${c.k}" type="text" maxlength="${c.max || 80}" value="${v(c.k)}" /></label>`;
+}
+
+function editorLista({ titulo, ayuda, items, campos, nombreItem, alGuardar, conVista }) {
   const caja = document.createElement("div");
   caja.className = "card form-grid";
   caja.style.marginBottom = "20px";
   let lista = items.map((x) => ({ ...x }));
+  let subiendo = false;
 
   const pintar = () => {
     caja.innerHTML = `
@@ -2569,11 +2692,9 @@ function editorLista({ titulo, ayuda, items, campos, nombreItem, alGuardar }) {
       <div class="lista-edit">
         ${lista.map((it, i) => `
           <div class="lista-item" data-i="${i}">
+            ${conVista ? `<div class="lista-vista">${conVista(it)}</div>` : ""}
             <div class="lista-campos">
-              ${campos.map((c) => c.largo
-                ? `<label class="field"><span>${esc(c.nombre)}</span><textarea data-k="${c.k}" maxlength="${c.max || 400}">${esc(it[c.k] || "")}</textarea></label>`
-                : `<label class="field ${c.corto ? "corto" : ""}"><span>${esc(c.nombre)}</span><input data-k="${c.k}" type="text" maxlength="${c.max || 80}" value="${esc(it[c.k] || "")}" /></label>`
-              ).join("")}
+              ${campos.map((c) => campoEditorHtml(c, it)).join("")}
             </div>
             <div class="lista-acciones">
               <button type="button" class="btn btn-ghost btn-sm" data-acc="arriba" aria-label="Subir" ${i === 0 ? "disabled" : ""}>▲</button>
@@ -2593,24 +2714,47 @@ function editorLista({ titulo, ayuda, items, campos, nombreItem, alGuardar }) {
   const leer = () => {
     caja.querySelectorAll(".lista-item").forEach((fila) => {
       const i = Number(fila.dataset.i);
-      fila.querySelectorAll("[data-k]").forEach((inp) => { lista[i][inp.dataset.k] = inp.value.trim(); });
+      fila.querySelectorAll("input[data-k]:not([type=color]), textarea[data-k]").forEach((inp) => {
+        if (!inp.disabled) lista[i][inp.dataset.k] = inp.value.trim();
+      });
     });
   };
 
   caja.addEventListener("click", async (e) => {
+    const fila = e.target.closest(".lista-item");
+    const i = fila ? Number(fila.dataset.i) : -1;
+
+    const muestra = e.target.closest("[data-color]");
+    if (muestra && fila) {
+      leer();
+      lista[i][muestra.dataset.k] = muestra.dataset.color;
+      pintar();
+      return;
+    }
+    const quitar = e.target.closest("[data-quitar]");
+    if (quitar && fila) {
+      leer();
+      lista[i][quitar.dataset.quitar] = "";
+      pintar();
+      return;
+    }
+
     const b = e.target.closest("[data-acc]");
     if (!b) return;
     leer();
-    const fila = b.closest(".lista-item");
-    const i = fila ? Number(fila.dataset.i) : -1;
     const acc = b.dataset.acc;
     if (acc === "arriba" && i > 0) [lista[i - 1], lista[i]] = [lista[i], lista[i - 1]];
     else if (acc === "abajo" && i < lista.length - 1) [lista[i + 1], lista[i]] = [lista[i], lista[i + 1]];
     else if (acc === "quitar") {
       if (!confirm(`¿Quitar «${lista[i].titulo || nombreItem}»?`)) return;
       lista.splice(i, 1);
-    } else if (acc === "agregar") lista.push(Object.fromEntries(campos.map((c) => [c.k, ""])));
-    else if (acc === "guardar") {
+    } else if (acc === "agregar") {
+      lista.push(Object.fromEntries(campos.flatMap((c) => (c.kImg ? [[c.k, ""], [c.kImg, ""]] : [[c.k, ""]]))));
+    } else if (acc === "guardar") {
+      if (subiendo) {
+        showToast("Esperá a que termine de subir la imagen.");
+        return;
+      }
       const limpia = lista.filter((x) => (x.titulo || "").trim());
       if (!limpia.length) {
         showToast(`Tiene que quedar al menos un ${nombreItem} con título.`);
@@ -2626,6 +2770,37 @@ function editorLista({ titulo, ayuda, items, campos, nombreItem, alGuardar }) {
     pintar();
   });
 
+  caja.addEventListener("input", (e) => {
+    const libre = e.target.closest("[data-colorlibre]");
+    if (!libre) return;
+    const fila = libre.closest(".lista-item");
+    lista[Number(fila.dataset.i)][libre.dataset.colorlibre] = libre.value;
+  });
+  caja.addEventListener("change", async (e) => {
+    const libre = e.target.closest("[data-colorlibre]");
+    if (libre) {
+      leer();
+      pintar();
+      return;
+    }
+    const inp = e.target.closest("[data-subir]");
+    if (!inp || !inp.files?.[0]) return;
+    const fila = inp.closest(".lista-item");
+    const i = Number(fila.dataset.i);
+    leer();
+    subiendo = true;
+    inp.closest("label").firstChild.textContent = "Subiendo…";
+    try {
+      lista[i][inp.dataset.subir] = await api.subirImagenSitio(inp.files[0], inp.dataset.tipo);
+      showToast("Imagen lista. Acordate de apretar «Guardar».");
+    } catch (err) {
+      showToast(err?.message || "No se pudo subir la imagen.");
+    } finally {
+      subiendo = false;
+      pintar();
+    }
+  });
+
   pintar();
   return caja;
 }
@@ -2633,18 +2808,77 @@ function editorLista({ titulo, ayuda, items, campos, nombreItem, alGuardar }) {
 function renderPanelContenido() {
   const container = document.getElementById("panelContent");
   container.innerHTML = "";
+
+  // Títulos y textos de cada sección
+  const form = document.createElement("form");
+  form.className = "card form-grid";
+  form.style.marginBottom = "20px";
+  form.innerHTML = `
+    <h2 class="panel-titulo">Títulos y textos de las secciones</h2>
+    <p class="ayuda">Lo que se lee arriba de cada sección de la página de inicio. Si dejás el texto vacío, solo se muestra el título.</p>
+    ${Object.keys(TEXTOS_SECCIONES_BASE).map((id) => {
+      const t = textoSeccion(id);
+      const nombre = (SECCIONES.find((s) => s.id === id) || {}).nombre || id;
+      return `
+        <fieldset class="grupo-seccion">
+          <legend>${esc(nombre)}</legend>
+          <label class="field"><span>Título</span><input data-ts="${id}" data-campo="titulo" type="text" maxlength="60" value="${esc(t.titulo)}" /></label>
+          <label class="field"><span>Texto</span><textarea data-ts="${id}" data-campo="texto" maxlength="300">${esc(t.texto)}</textarea></label>
+        </fieldset>`;
+    }).join("")}
+    <div><button type="submit" class="btn btn-navy">Guardar títulos y textos</button></div>
+  `;
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const v = {};
+    form.querySelectorAll("[data-ts]").forEach((el) => {
+      v[el.dataset.ts] = v[el.dataset.ts] || {};
+      v[el.dataset.ts][el.dataset.campo] = el.value.trim();
+    });
+    try {
+      await guardarYRefrescar({ textos_secciones: v }, "Títulos y textos guardados.");
+    } catch (err) {
+      showToast(err?.message || "No se pudo guardar.");
+    }
+  });
+  container.appendChild(form);
+
+  const vistaTarjeta = (it) => `
+    <div class="mini-tarjeta ${it.fondo_imagen ? "con-imagen" : ""}" style="${estiloTarjeta(it)}">
+      ${iconoHtml(it, "mini-ico")}
+      <b>${esc(it.titulo || "Sin título")}</b>
+    </div>`;
+
+  container.appendChild(editorLista({
+    titulo: "Aspectos del club («¿Qué es el club?»)",
+    ayuda: "Las tarjetas de Espiritual, Mental, Físico y Social. Podés cambiar el ícono, el fondo y los textos, agregar o quitar.",
+    items: getPilares(),
+    nombreItem: "aspecto",
+    conVista: vistaTarjeta,
+    campos: [
+      { k: "ico", kImg: "imagen", tipo: "icono", nombre: "Ícono" },
+      { k: "titulo", nombre: "Título", max: 30 },
+      { k: "texto", nombre: "Texto", tipo: "largo", max: 160 },
+      { k: "fondo", kImg: "fondo_imagen", tipo: "fondo", nombre: "Fondo de la tarjeta" },
+    ],
+    alGuardar: (l) => guardarYRefrescar({ pilares: l }, "Aspectos guardados."),
+  }));
+
   container.appendChild(editorLista({
     titulo: "Actividades («¿Qué hacemos?»)",
-    ayuda: "Cada tarjeta muestra el ícono y el título, y al tocarla gira y muestra el texto. El ícono puede ser un emoji.",
+    ayuda: "Cada tarjeta muestra el ícono y el título, y al tocarla gira y muestra el texto.",
     items: getActividades(),
     nombreItem: "actividad",
+    conVista: vistaTarjeta,
     campos: [
-      { k: "ico", nombre: "Ícono", corto: true, max: 8 },
+      { k: "ico", kImg: "imagen", tipo: "icono", nombre: "Ícono" },
       { k: "titulo", nombre: "Título", max: 40 },
-      { k: "dorso", nombre: "Texto al girar", largo: true, max: 160 },
+      { k: "dorso", nombre: "Texto al girar", tipo: "largo", max: 160 },
+      { k: "fondo", kImg: "fondo_imagen", tipo: "fondo", nombre: "Fondo del frente" },
     ],
     alGuardar: (l) => guardarYRefrescar({ actividades: l }, "Actividades guardadas."),
   }));
+
   container.appendChild(editorLista({
     titulo: "Pasos para unirse («¿Cómo me uno?»)",
     ayuda: "Se muestran numerados en el orden de esta lista.",
@@ -2652,7 +2886,7 @@ function renderPanelContenido() {
     nombreItem: "paso",
     campos: [
       { k: "titulo", nombre: "Título", max: 50 },
-      { k: "texto", nombre: "Explicación", largo: true, max: 240 },
+      { k: "texto", nombre: "Explicación", tipo: "largo", max: 240 },
     ],
     alGuardar: (l) => guardarYRefrescar({ pasos: l }, "Pasos guardados."),
   }));

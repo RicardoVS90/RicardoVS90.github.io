@@ -62,7 +62,7 @@ export const PERMISOS = [
 export function permisoDeAjuste(clave) {
   if (["aviso", "horario", "reloj_pausado", "reunion_dia", "reunion_inicio", "reunion_fin"].includes(clave))
     return "anuncio_reloj";
-  if (["portada_titulo", "portada_bienvenida", "actividades", "pasos"].includes(clave)) return "textos";
+  if (["portada_titulo", "portada_bienvenida", "actividades", "pasos", "pilares", "textos_secciones"].includes(clave)) return "textos";
   if (clave === "whatsapp" || clave === "mapa" || /^(facebook|instagram)_/.test(clave)) return "redes_contacto";
   return null;
 }
@@ -401,6 +401,57 @@ export async function subirFotos(albumId, archivos, { alProgreso } = {}) {
     alProgreso?.({ hechas: i + 1, total: lista.length, nombre: f.name });
   }
   return { subidas, fallidas };
+}
+
+// Recorta la imagen al tamaño exacto (centrada, como "cover") y la pasa a WebP.
+async function recortar(archivo, ancho, alto) {
+  let img;
+  try {
+    img = await createImageBitmap(archivo, { imageOrientation: "from-image" });
+  } catch {
+    throw new Error(`"${archivo.name}" no es una imagen que se pueda leer.`);
+  }
+  const escala = Math.max(ancho / img.width, alto / img.height);
+  const w = ancho / escala, h = alto / escala;
+  const lienzo = document.createElement("canvas");
+  lienzo.width = ancho; lienzo.height = alto;
+  const cx = lienzo.getContext("2d");
+  cx.imageSmoothingQuality = "high";
+  cx.drawImage(img, (img.width - w) / 2, (img.height - h) / 2, w, h, 0, 0, ancho, alto);
+  img.close?.();
+  const aBlob = (tipo) => new Promise((ok) => lienzo.toBlob(ok, tipo, 0.88));
+  let blob = await aBlob("image/webp");
+  let ext = "webp";
+  if (!blob || blob.type !== "image/webp") { blob = await aBlob("image/png"); ext = "png"; }
+  return { blob, ext };
+}
+
+/** Medidas en las que se guardan las imágenes del sitio */
+export const MEDIDAS_IMAGEN = {
+  icono: { ancho: 256, alto: 256, texto: "cuadrada; se guarda en 256 × 256 px" },
+  fondo: { ancho: 800, alto: 600, texto: "horizontal 4:3; se guarda en 800 × 600 px" },
+};
+
+/**
+ * Sube un ícono o un fondo de tarjeta (permiso "textos").
+ * tipo: "icono" | "fondo". Devuelve la URL pública.
+ */
+export async function subirImagenSitio(archivo, tipo = "icono") {
+  const m = MEDIDAS_IMAGEN[tipo] || MEDIDAS_IMAGEN.icono;
+  const { blob, ext } = await recortar(archivo, m.ancho, m.alto);
+  const ruta = `${tipo}/${crypto.randomUUID()}.${ext}`;
+  revisar(await supabase.storage.from("sitio").upload(ruta, blob, {
+    contentType: blob.type, cacheControl: "31536000", upsert: false,
+  }));
+  return supabase.storage.from("sitio").getPublicUrl(ruta).data.publicUrl;
+}
+
+/** Borra una imagen del sitio que ya no se usa (si falla, no pasa nada). */
+export async function borrarImagenSitio(url) {
+  const marca = "/storage/v1/object/public/sitio/";
+  const i = String(url || "").indexOf(marca);
+  if (i < 0) return;
+  try { await supabase.storage.from("sitio").remove([decodeURIComponent(url.slice(i + marca.length))]); } catch { /* nada */ }
 }
 
 /** Agrega un video de YouTube o Facebook pegando su enlace. */
