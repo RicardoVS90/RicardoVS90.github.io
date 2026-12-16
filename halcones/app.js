@@ -1177,7 +1177,6 @@ function renderClubes() {
   mainEl.innerHTML = `
     <div class="container">
       <div class="page-head">
-        <a class="btn btn-ghost btn-sm" href="#/" style="margin-bottom:12px">← Volver al inicio del club</a>
         <h1>Los clubes</h1>
         <p>Aventureros y Conquistadores: conocé nuestras clases, ideales y cómo sumarte según tu edad.</p>
       </div>
