@@ -2674,7 +2674,7 @@ function campoEditorHtml(c, it) {
           </label>
           ${img ? `<button type="button" class="btn btn-ghost btn-sm" data-quitar="${c.kImg}">Quitar imagen</button>` : ""}
         </div>
-        <span class="ayuda">Imagen ${esc(api.MEDIDAS_IMAGEN.fondo.texto)}. Con imagen, el texto va sobre un recuadro blanco para que se lea.</span>
+        <span class="ayuda">Imagen ${esc(api.MEDIDAS_IMAGEN.fondo.texto)}. Con imagen, el texto va sobre un recuadro negro semitransparente para que se lea.</span>
       </div>`;
   }
   return `<label class="field ${c.corto ? "corto" : "ancho"}"><span>${esc(c.nombre)}</span><input data-k="${c.k}" type="text" maxlength="${c.max || 80}" value="${v(c.k)}" /></label>`;

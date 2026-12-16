@@ -2747,3 +2747,18 @@ input[type="range"].edad-slider {
 .pilar:not(:has(.pilar-ico)) b {
   font-size: 1.5rem;
 }
+
+/* Recuadro negro semitransparente sobre las imágenes de fondo */
+.pilar.con-imagen .pilar-txt,
+.flip .frente.con-imagen b,
+.flip .frente.con-imagen i,
+.mini-tarjeta.con-imagen b {
+  background: rgba(0, 0, 0, 0.62);
+  border: 0;
+  color: #fff;
+}
+
+.pilar.con-imagen .pilar-txt b,
+.pilar.con-imagen .pilar-txt p {
+  color: #fff;
+}
