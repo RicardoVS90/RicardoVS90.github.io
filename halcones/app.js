@@ -1,10 +1,17 @@
 import * as api from "./halcones-api.js";
 
+const AV_LOGO = "/arca/img/logos/aventureros.png";
+const CQ_LOGO = "/arca/img/logos/conquistadores.png";
+const CLUB_LOGO = "img/logo-club.webp";
+
 const CLUB_DATA = {
   aventureros: {
     id: "aventureros",
     nombre: "Aventureros",
     edades: "6 a 9 años",
+    logo: AV_LOGO,
+    descripcion:
+      "Para los más chicos. Aprenden jugando: historias bíblicas, manualidades, canciones, salidas y especialidades pensadas para su edad. Los padres también participan y acompañan.",
     clases: [
       { edad: 6, nombre: "Abejitas laboriosas" },
       { edad: 7, nombre: "Rayitos de sol" },
@@ -18,6 +25,9 @@ const CLUB_DATA = {
     id: "conquistadores",
     nombre: "Conquistadores",
     edades: "10 a 15 años",
+    logo: CQ_LOGO,
+    descripcion:
+      "Para preadolescentes y adolescentes. Campamentos, caminatas, nudos y vida en la naturaleza, especialidades, marchas, servicio a la comunidad y mucha amistad, siempre con Jesús en el centro.",
     clases: [
       { edad: 10, nombre: "Amigo" },
       { edad: 11, nombre: "Compañero" },
@@ -36,6 +46,42 @@ const CLUB_DATA = {
     "Prometo fidelidad a la Biblia, a su mensaje de un Salvador crucificado, resucitado y listo a venir, dador de vida y libertad a los que creen en Él.",
 };
 
+const PILARES = [
+  { ico: "🙏", titulo: "Espiritual", texto: "Conocer a Dios, la Biblia y vivir sus valores." },
+  { ico: "🧠", titulo: "Mental", texto: "Especialidades, habilidades y aprender cosas útiles." },
+  { ico: "💪", titulo: "Físico", texto: "Vida al aire libre, ejercicio, salud y buenos hábitos." },
+  { ico: "🤝", titulo: "Social", texto: "Amistad, trabajo en equipo y servicio a los demás." },
+];
+
+const ACTIVIDADES = [
+  { ico: "⛺", titulo: "Campamentos", dorso: "Dormimos en carpa, cocinamos al aire libre y compartimos fogatas, cantos y devociones." },
+  { ico: "🥾", titulo: "Caminatas", dorso: "Salimos a recorrer senderos y lugares nuevos, aprendiendo a cuidarnos y a cuidar la naturaleza." },
+  { ico: "🏅", titulo: "Especialidades", dorso: "Aprendemos sobre naturaleza, artes, ciencia, salud y oficios, y ganamos insignias por cada una." },
+  { ico: "🪢", titulo: "Nudos y amarras", dorso: "Nudos útiles para acampar y para armar construcciones con troncos y sogas." },
+  { ico: "🥁", titulo: "Marchas y desfiles", dorso: "Orden cerrado, banda y presentaciones en eventos de la iglesia y de la ciudad." },
+  { ico: "🧭", titulo: "Orientación", dorso: "Brújula, mapas y señales para no perdernos nunca en una excursión." },
+  { ico: "🎨", titulo: "Manualidades", dorso: "Trabajos con las manos que despiertan la creatividad y el ingenio." },
+  { ico: "❤️", titulo: "Servicio", dorso: "Ayudamos a la comunidad: visitas, colectas, limpieza y obras solidarias." },
+  { ico: "📖", titulo: "Biblia", dorso: "Historias, versículos y momentos de oración para conocer a Jesús de cerca." },
+  { ico: "🎉", titulo: "Investiduras", dorso: "La gran fiesta en la que cada uno recibe su insignia al completar su clase." },
+];
+
+const CLASES_POR_EDAD = {
+  6: ["aven", "Aventureros", "Abejitas laboriosas", AV_LOGO],
+  7: ["aven", "Aventureros", "Rayitos de sol", AV_LOGO],
+  8: ["aven", "Aventureros", "Constructores", AV_LOGO],
+  9: ["aven", "Aventureros", "Manos ayudadoras", AV_LOGO],
+  10: ["conq", "Conquistadores", "Amigo", CQ_LOGO],
+  11: ["conq", "Conquistadores", "Compañero", CQ_LOGO],
+  12: ["conq", "Conquistadores", "Explorador", CQ_LOGO],
+  13: ["conq", "Conquistadores", "Pionero", CQ_LOGO],
+  14: ["conq", "Conquistadores", "Excursionista", CQ_LOGO],
+  15: ["conq", "Conquistadores", "Guía", CQ_LOGO],
+};
+
+const FB_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8v3h2.6V21h2.9z"/></svg>`;
+const IG_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM12 3c-2.4 0-2.7 0-3.7.1-3.4.2-5 1.8-5.2 5.2C3 9.3 3 9.6 3 12s0 2.7.1 3.7c.2 3.4 1.8 5 5.2 5.2 1 .1 1.3.1 3.7.1s2.7 0 3.7-.1c3.4-.2 5-1.8 5.2-5.2.1-1 .1-1.3.1-3.7s0-2.7-.1-3.7c-.2-3.4-1.8-5-5.2-5.2C14.7 3 14.4 3 12 3zm0 1.6c2.4 0 2.6 0 3.6.1 2.4.1 3.6 1.3 3.7 3.7.1 1 .1 1.2.1 3.6s0 2.6-.1 3.6c-.1 2.4-1.3 3.6-3.7 3.7-1 .1-1.2.1-3.6.1s-2.6 0-3.6-.1c-2.4-.1-3.6-1.3-3.7-3.7-.1-1-.1-1.2-.1-3.6s0-2.6.1-3.6c.1-2.4 1.3-3.6 3.7-3.7 1-.1 1.2-.1 3.6-.1z"/></svg>`;
+
 const state = {
   ajustes: {
     horario: "Sábados de 16:00 a 18:00",
@@ -49,7 +95,7 @@ const state = {
   },
   sesion: null,
   eventoSesion: null,
-  panelTab: "albumes", // "albumes" | "editar" | "usuarios" | "ajustes"
+  panelTab: "albumes",
   albumEditandoId: null,
   galeriaFiltroClub: "",
   galeriaFiltroCategoria: "",
@@ -57,7 +103,11 @@ const state = {
   galeriaPagina: 0,
   galeriaAlbumes: [],
   galeriaHayMas: false,
+  edadSeleccionada: 10,
   countdownTimer: null,
+  lastCountdownStr: "",
+  cleanupHomeEffects: null,
+  revealObserver: null,
   lightbox: {
     medios: [],
     indice: 0,
@@ -69,6 +119,10 @@ const mainEl = document.getElementById("contenido");
 const navToggle = document.getElementById("navToggle");
 const navDrawer = document.getElementById("navDrawer");
 const toastRegion = document.getElementById("toastRegion");
+
+function prefersReducedMotion() {
+  return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
 
 function esc(str) {
   return String(str ?? "")
@@ -117,6 +171,70 @@ function getCategoriaLabel(catId) {
   return found ? found.nombre : catId;
 }
 
+function waveDividerHtml(fillColor = "#f1ece0", flip = false) {
+  return `
+    <div class="wave-divider" aria-hidden="true">
+      <svg viewBox="0 0 1200 36" preserveAspectRatio="none" ${flip ? 'style="transform:scaleY(-1)"' : ""}>
+        <path d="M0,18 C200,36 400,0 600,18 C800,36 1000,0 1200,18 L1200,36 L0,36 Z" fill="${fillColor}" />
+      </svg>
+    </div>
+  `;
+}
+
+function setupRevealObserver() {
+  if (state.revealObserver) {
+    state.revealObserver.disconnect();
+    state.revealObserver = null;
+  }
+  const targets = mainEl.querySelectorAll(".revelar");
+  if (!targets.length) return;
+
+  if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
+    targets.forEach((el) => el.classList.add("visible"));
+    return;
+  }
+
+  state.revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          state.revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12 }
+  );
+
+  targets.forEach((el) => state.revealObserver.observe(el));
+}
+
+/* Respaldo de imágenes del club */
+function installLogoFallbacks() {
+  document.addEventListener(
+    "error",
+    (e) => {
+      const t = e.target;
+      if (t && t.tagName === "IMG") handleImgError(t);
+    },
+    true
+  );
+}
+
+function handleImgError(img) {
+  if (!img || img.dataset.respaldo) return;
+  img.dataset.respaldo = "1";
+  if (img.id === "logoClub" || img.closest(".brand-mark")) {
+    const fallback = document.createElement("div");
+    fallback.className = "sin";
+    fallback.textContent = "🦅";
+    img.replaceWith(fallback);
+    return;
+  }
+  img.src = CLUB_LOGO;
+  img.style.borderRadius = "50%";
+}
+
 /* Navegación móvil */
 function setDrawerOpen(open) {
   navToggle.setAttribute("aria-expanded", String(open));
@@ -134,43 +252,25 @@ navToggle.addEventListener("click", () => {
 });
 
 /* Cuenta regresiva Paraguay (UTC-3) al sábado 16:00 */
-function getParaguayParts(nowDate = new Date()) {
-  // Paraguay es UTC-3 (America/Asuncion)
-  const pyMs = nowDate.getTime() - 3 * 60 * 60 * 1000;
-  const d = new Date(pyMs);
-  return {
-    day: d.getUTCDay(), // 0 dom .. 6 sáb
-    hour: d.getUTCHours(),
-    minute: d.getUTCMinutes(),
-    second: d.getUTCSeconds(),
-    pyMs,
-  };
-}
+function getCountdownStatus(nowMs = Date.now()) {
+  const py = new Date(nowMs - 3 * 3600e3);
+  const dia = py.getUTCDay();
+  const min = py.getUTCHours() * 60 + py.getUTCMinutes();
 
-function getCountdownStatus(nowDate = new Date()) {
-  const { day, hour, minute, second, pyMs } = getParaguayParts(nowDate);
-  const secondsOfWeek = ((day * 24 + hour) * 60 + minute) * 60 + second;
-
-  // Sábado = día 6. 16:00 = 16h, 18:00 = 18h
-  const sat16 = ((6 * 24 + 16) * 60) * 60;
-  const sat18 = ((6 * 24 + 18) * 60) * 60;
-
-  if (secondsOfWeek >= sat16 && secondsOfWeek < sat18) {
-    return { enReunion: true, restantesSec: 0 };
+  if (dia === 6 && min >= 16 * 60 && min < 18 * 60) {
+    return { enReunion: true };
   }
 
-  let diffSec;
-  if (secondsOfWeek < sat16) {
-    diffSec = sat16 - secondsOfWeek;
-  } else {
-    const weekSec = 7 * 24 * 3600;
-    diffSec = weekSec - secondsOfWeek + sat16;
-  }
+  const obj = new Date(Date.UTC(py.getUTCFullYear(), py.getUTCMonth(), py.getUTCDate(), 16, 0, 0));
+  let faltan = (6 - dia + 7) % 7;
+  if (faltan === 0 && min >= 18 * 60) faltan = 7;
+  obj.setUTCDate(obj.getUTCDate() + faltan);
 
-  const days = Math.floor(diffSec / 86400);
-  const hours = Math.floor((diffSec % 86400) / 3600);
-  const minutes = Math.floor((diffSec % 3600) / 60);
-  const seconds = diffSec % 60;
+  const s = Math.max(0, Math.floor((obj - py) / 1000));
+  const days = Math.floor(s / 86400);
+  const hours = Math.floor((s % 86400) / 3600);
+  const minutes = Math.floor((s % 3600) / 60);
+  const seconds = s % 60;
 
   return { enReunion: false, days, hours, minutes, seconds };
 }
@@ -178,23 +278,53 @@ function getCountdownStatus(nowDate = new Date()) {
 function renderCountdownContent(container) {
   if (!container) return;
   const st = getCountdownStatus();
+
   if (st.enReunion) {
-    container.innerHTML = `
-      <div class="countdown-label">Sábados en Lambaré · Hora de Paraguay (UTC−3)</div>
-      <div class="countdown-live">¡Estamos reunidos ahora!</div>
-    `;
+    container.className = "cuenta ahora";
+    container.setAttribute("role", "status");
+    container.innerHTML = `<span class="vivo"></span><b>¡Estamos reunidos ahora!</b> <span>Vení, todavía estás a tiempo.</span>`;
+    state.lastCountdownStr = "LIVE";
     return;
   }
+
   const pad = (n) => String(n).padStart(2, "0");
-  container.innerHTML = `
-    <div class="countdown-label">Próxima reunión · Sábado 16:00 (Paraguay, UTC−3)</div>
-    <div class="countdown-grid">
-      <div class="cd-cell"><strong>${st.days}</strong><span>${st.days === 1 ? "día" : "días"}</span></div>
-      <div class="cd-cell"><strong>${pad(st.hours)}</strong><span>horas</span></div>
-      <div class="cd-cell"><strong>${pad(st.minutes)}</strong><span>min</span></div>
-      <div class="cd-cell"><strong>${pad(st.seconds)}</strong><span>seg</span></div>
+  const nextHtml = `
+    <small>Próxima reunión en</small>
+    <div class="num">
+      <span><b id="cd-d">${st.days}</b><i id="cd-dl">${st.days === 1 ? "día" : "días"}</i></span>
+      <span><b id="cd-h">${pad(st.hours)}</b><i>horas</i></span>
+      <span><b id="cd-m">${pad(st.minutes)}</b><i>min</i></span>
+      <span><b id="cd-s">${pad(st.seconds)}</b><i>seg</i></span>
     </div>
   `;
+
+  if (container.classList.contains("ahora") || !container.querySelector("#cd-s")) {
+    container.className = "cuenta";
+    container.removeAttribute("role");
+    container.innerHTML = nextHtml;
+  } else {
+    const prevParts = state.lastCountdownStr.split(":");
+    const nextParts = [String(st.days), pad(st.hours), pad(st.minutes), pad(st.seconds)];
+    const ids = ["cd-d", "cd-h", "cd-m", "cd-s"];
+
+    ids.forEach((id, i) => {
+      const el = container.querySelector(`#${id}`);
+      if (!el) return;
+      if (el.textContent !== nextParts[i]) {
+        el.textContent = nextParts[i];
+        if (!prefersReducedMotion() && prevParts.length === 4) {
+          el.classList.remove("cd-pop");
+          void el.offsetWidth;
+          el.classList.add("cd-pop");
+        }
+      }
+    });
+
+    const dl = container.querySelector("#cd-dl");
+    if (dl) dl.textContent = st.days === 1 ? "día" : "días";
+  }
+
+  state.lastCountdownStr = `${st.days}:${pad(st.hours)}:${pad(st.minutes)}:${pad(st.seconds)}`;
 }
 
 function startCountdownLoop() {
@@ -202,11 +332,12 @@ function startCountdownLoop() {
     clearInterval(state.countdownTimer);
     state.countdownTimer = null;
   }
-  const box = document.getElementById("countdownBox");
+  const box = document.getElementById("cuenta");
   if (!box) return;
+  state.lastCountdownStr = "";
   renderCountdownContent(box);
   state.countdownTimer = setInterval(() => {
-    const target = document.getElementById("countdownBox");
+    const target = document.getElementById("cuenta");
     if (!target) {
       clearInterval(state.countdownTimer);
       state.countdownTimer = null;
@@ -216,24 +347,238 @@ function startCountdownLoop() {
   }, 1000);
 }
 
+/* Chispas y humo + Dos halcones volando */
+function startCampamentoEffects() {
+  if (state.cleanupHomeEffects) {
+    state.cleanupHomeEffects();
+    state.cleanupHomeEffects = null;
+  }
+  if (prefersReducedMotion()) return;
+
+  const cv = document.getElementById("chispas");
+  const hd = document.getElementById("campBanner");
+  let rafId = 0;
+  let running = true;
+
+  if (cv && hd) {
+    const cx = cv.getContext("2d");
+    let W = 0;
+    let H = 0;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let fx = 0;
+    let fy = 0;
+    let esc = 1;
+    const ps = [];
+    let ultimo = 0;
+    const IW = 1344;
+    const IH = 756;
+    const FX = 0.688;
+    const FY = 0.70;
+
+    const medir = () => {
+      W = hd.clientWidth;
+      H = hd.clientHeight;
+      cv.width = Math.max(1, Math.floor(W * dpr));
+      cv.height = Math.max(1, Math.floor(H * dpr));
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      esc = Math.max(W / IW, H / IH);
+      const iw = IW * esc;
+      const ih = IH * esc;
+      const px = W <= 820 ? 0.7 : 1;
+      fx = (W - iw) * px + FX * iw;
+      fy = (H - ih) / 2 + FY * ih;
+    };
+
+    const nueva = (humo) =>
+      humo
+        ? {
+            x: fx + (Math.random() - 0.5) * 14 * esc,
+            y: fy - 10 * esc,
+            vx: (Math.random() - 0.3) * 0.25,
+            vy: -(0.35 + Math.random() * 0.3),
+            r: (8 + Math.random() * 10) * esc,
+            v: 0,
+            max: 260 + Math.random() * 120,
+            humo: 1,
+          }
+        : {
+            x: fx + (Math.random() - 0.5) * 60 * esc,
+            y: fy,
+            vx: (Math.random() - 0.5) * 0.7,
+            vy: -(0.8 + Math.random() * 1.3),
+            r: (0.7 + Math.random() * 1.3) * Math.max(esc, 0.7),
+            v: 0,
+            max: 60 + Math.random() * 110,
+            humo: 0,
+          };
+
+    const cuadro = (t) => {
+      if (!running) return;
+      rafId = requestAnimationFrame(cuadro);
+      if (document.hidden) return;
+      if (t - ultimo < 16) return;
+      ultimo = t;
+      cx.clearRect(0, 0, W, H);
+      if (W <= 820 || fx < 0 || fx > W) return;
+      if (Math.random() < 0.55) ps.push(nueva(0));
+      if (Math.random() < 0.18) ps.push(nueva(1));
+      for (let i = ps.length - 1; i >= 0; i--) {
+        const p = ps[i];
+        p.v++;
+        p.x += p.vx + Math.sin((p.v + i) * 0.08) * 0.35;
+        p.y += p.vy;
+        const vida = 1 - p.v / p.max;
+        if (vida <= 0) {
+          ps.splice(i, 1);
+          continue;
+        }
+        if (p.humo) {
+          cx.fillStyle = `rgba(210,210,215,${0.1 * vida})`;
+          cx.beginPath();
+          cx.arc(p.x, p.y, p.r * (1.6 - vida), 0, 7);
+          cx.fill();
+        } else {
+          cx.fillStyle = `rgba(255,${140 + Math.floor(90 * vida)},70,${0.85 * vida})`;
+          cx.beginPath();
+          cx.arc(p.x, p.y, p.r, 0, 7);
+          cx.fill();
+        }
+      }
+      if (ps.length > 420) ps.splice(0, ps.length - 420);
+    };
+
+    medir();
+    window.addEventListener("resize", medir);
+    rafId = requestAnimationFrame(cuadro);
+
+    const HV = document.getElementById("hVino");
+    const HA = document.getElementById("hAmarillo");
+    let timerId = 0;
+    const activeAnims = [];
+
+    if (HV && HA && hd && HV.animate) {
+      const R = (a, b) => a + Math.random() * (b - a);
+      const volar = (el, o) =>
+        new Promise((fin) => {
+          if (!running || !hd.isConnected) return fin();
+          const Wc = hd.clientWidth;
+          const Hc = hd.clientHeight;
+          const ancho = 110 * o.s;
+          el.classList.toggle("izq", o.dir < 0);
+          el.classList.toggle("lejos", o.s < 0.75);
+          const ave = el.querySelector(".ave");
+          if (ave) ave.style.animationDuration = `${o.s < 0.75 ? 0.95 : 0.7}s, 2.4s`;
+          const x0 = o.dir > 0 ? -ancho - 20 : Wc + 20;
+          const x1 = o.dir > 0 ? Wc + 20 : -ancho - 20;
+          const y0 = o.y * Hc;
+          const y1 = o.y2 * Hc;
+          const ym = Math.max(0, Math.min(Hc * 0.55, (y0 + y1) / 2 + o.arco * Hc));
+          const k = [
+            { transform: `translate(${x0}px,${y0}px) scale(${o.s})`, opacity: 1 },
+            { transform: `translate(${(x0 + x1) / 2}px,${ym}px) scale(${o.s * 1.04})`, opacity: 1, offset: 0.5 },
+            { transform: `translate(${x1}px,${y1}px) scale(${o.s})`, opacity: 1 },
+          ];
+          const an = el.animate(k, {
+            duration: o.dur,
+            delay: o.delay || 0,
+            easing: "ease-in-out",
+            fill: "both",
+          });
+          activeAnims.push(an);
+          an.onfinish = () => {
+            el.style.opacity = "0";
+            an.cancel();
+            fin();
+          };
+          an.oncancel = () => {
+            el.style.opacity = "0";
+            fin();
+          };
+        });
+
+      const plan = () => {
+        const m = Math.random();
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        let pares;
+        if (m < 0.4) {
+          const y = R(0.02, 0.22);
+          const s = R(0.7, 1.05);
+          const d = R(9000, 13000);
+          const a = R(-0.12, 0.08);
+          pares = [
+            [HV, { dir, y, y2: y + R(-0.08, 0.08), arco: a, s, dur: d }],
+            [HA, { dir, y: y + R(0.04, 0.1), y2: y + R(0.0, 0.12), arco: a, s: s * R(0.85, 1), dur: d * R(0.95, 1.05), delay: R(350, 1100) }],
+          ];
+        } else if (m < 0.65) {
+          pares = [
+            [HV, { dir, y: R(0.02, 0.18), y2: R(0.05, 0.3), arco: R(-0.1, 0.1), s: R(0.55, 1.05), dur: R(8000, 14000) }],
+            [HA, { dir: -dir, y: R(0.08, 0.3), y2: R(0.02, 0.2), arco: R(-0.1, 0.1), s: R(0.55, 1.05), dur: R(8000, 14000), delay: R(0, 2500) }],
+          ];
+        } else {
+          const el = Math.random() < 0.5 ? HV : HA;
+          pares = [[el, { dir, y: R(0.02, 0.3), y2: R(0.02, 0.3), arco: R(-0.14, 0.1), s: R(0.5, 1.1), dur: R(7000, 13000) }]];
+        }
+        return Promise.all(pares.map(([el, opts]) => volar(el, opts)));
+      };
+
+      const ciclo = () => {
+        if (!running) return;
+        timerId = window.setTimeout(() => {
+          if (!running) return;
+          plan().then(ciclo);
+        }, R(1500, 6000));
+      };
+      ciclo();
+    }
+
+    state.cleanupHomeEffects = () => {
+      running = false;
+      cancelAnimationFrame(rafId);
+      clearTimeout(timerId);
+      window.removeEventListener("resize", medir);
+      activeAnims.forEach((a) => a.cancel());
+    };
+  }
+}
+
 /* Botones de WhatsApp y Mapa */
-function buildActionButtons({ incluirSumateLink = false } = {}) {
+function buildActionButtons({ incluirUnirteLink = false, incluirMasRecursos = false, enPortada = false } = {}) {
   const waUrl = api.enlaceWhatsApp(state.ajustes?.whatsapp);
   const mapUrl = sanitizeUrl(state.ajustes?.mapa);
 
   const waBtn = waUrl
-    ? `<a class="btn btn-primary" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer">Escribinos</a>`
+    ? `<a class="btn btn-oro" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer">Escribinos →</a>`
     : "";
 
   const mapBtn = mapUrl
-    ? `<a class="btn btn-ghost" href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer">Cómo llegar</a>`
+    ? `<a class="btn ${enPortada ? "btn-linea" : "btn-navy"}" href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer">Cómo llegar →</a>`
     : "";
 
-  const sumateBtn = incluirSumateLink
-    ? `<a class="btn btn-teal" href="#/sumate">Sumate</a>`
+  const unirteBtn = incluirUnirteLink
+    ? `<a class="btn btn-oro" href="#/sumate">Quiero unirme →</a>`
     : "";
 
-  return `<div class="hero-actions">${sumateBtn}${waBtn}${mapBtn}</div>`;
+  const recursosBtn = incluirMasRecursos
+    ? `<a class="btn btn-blanco" href="/">Ver más recursos</a>`
+    : "";
+
+  return `<div class="btns">${unirteBtn}${waBtn}${mapBtn}${recursosBtn}</div>`;
+}
+
+function buildSocialButtonsHtml(clubKey) {
+  const fbKey = clubKey === "aventureros" ? "facebook_aventureros" : "facebook_conquistadores";
+  const igKey = clubKey === "aventureros" ? "instagram_aventureros" : "instagram_conquistadores";
+  const fbUrl = sanitizeUrl(state.ajustes?.[fbKey]);
+  const igUrl = sanitizeUrl(state.ajustes?.[igKey]);
+
+  const fbLink = fbUrl
+    ? `<a class="red fb" href="${esc(fbUrl)}" target="_blank" rel="noopener noreferrer">${FB_SVG}<span>Facebook</span></a>`
+    : "";
+  const igLink = igUrl
+    ? `<a class="red ig" href="${esc(igUrl)}" target="_blank" rel="noopener noreferrer">${IG_SVG}<span>Instagram</span></a>`
+    : "";
+
+  return `${fbLink}${igLink}`;
 }
 
 /* Router */
@@ -272,6 +617,11 @@ function updateActiveNav(routeName) {
 
 async function render() {
   setDrawerOpen(false);
+  if (state.cleanupHomeEffects) {
+    state.cleanupHomeEffects();
+    state.cleanupHomeEffects = null;
+  }
+
   const route = parseRoute();
   updateActiveNav(route.name);
 
@@ -294,171 +644,392 @@ async function render() {
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
+/* Renderizador de tarjetas de clubes (reusable en Inicio y en Los clubes) */
+function renderClubCardsGrid() {
+  const av = CLUB_DATA.aventureros;
+  const cq = CLUB_DATA.conquistadores;
+  const avRedes = buildSocialButtonsHtml("aventureros");
+  const cqRedes = buildSocialButtonsHtml("conquistadores");
+
+  return `
+    <div class="grid-2 revelar">
+      <article class="club-card aven">
+        <div class="club-top">
+          <img src="${esc(av.logo)}" alt="Logo del Club de Aventureros" />
+          <div>
+            <h3>${esc(av.nombre)}</h3>
+            <span class="edad-pill">${esc(av.edades)}</span>
+          </div>
+        </div>
+        <div class="club-body">
+          <p>${esc(av.descripcion)}</p>
+          <h4>Clases</h4>
+          <div class="clases-list">
+            ${av.clases.map((c) => `<span>${esc(c.nombre)} · ${c.edad} años</span>`).join("")}
+          </div>
+          <blockquote class="ideal-quote"><small>Voto</small>${esc(av.voto)}</blockquote>
+          <blockquote class="ideal-quote"><small>Ley</small>${esc(av.ley)}</blockquote>
+          <blockquote class="ideal-quote"><small>Voto de fidelidad a la Biblia</small>${esc(CLUB_DATA.votoBiblia)}</blockquote>
+          ${
+            avRedes
+              ? `<h4>Seguí a los Aventureros</h4><div class="club-redes">${avRedes}</div>`
+              : ""
+          }
+        </div>
+      </article>
+
+      <article class="club-card conq">
+        <div class="club-top">
+          <img src="${esc(cq.logo)}" alt="Logo del Club de Conquistadores" />
+          <div>
+            <h3>${esc(cq.nombre)}</h3>
+            <span class="edad-pill">${esc(cq.edades)}</span>
+          </div>
+        </div>
+        <div class="club-body">
+          <p>${esc(cq.descripcion)}</p>
+          <h4>Clases</h4>
+          <div class="clases-list">
+            ${cq.clases.map((c) => `<span>${esc(c.nombre)} · ${c.edad} años</span>`).join("")}
+          </div>
+          <blockquote class="ideal-quote"><small>Voto</small>${esc(cq.voto)}</blockquote>
+          <blockquote class="ideal-quote"><small>Ley</small>${esc(cq.ley)}</blockquote>
+          <blockquote class="ideal-quote"><small>Lema</small>${esc(cq.lema)}</blockquote>
+          <blockquote class="ideal-quote"><small>Blanco</small>${esc(cq.blanco)}</blockquote>
+          <blockquote class="ideal-quote"><small>Objetivo</small>${esc(cq.objetivo)}</blockquote>
+          <blockquote class="ideal-quote"><small>Voto de fidelidad a la Biblia</small>${esc(CLUB_DATA.votoBiblia)}</blockquote>
+          ${
+            cqRedes
+              ? `<h4>Seguí a los Conquistadores</h4><div class="club-redes">${cqRedes}</div>`
+              : ""
+          }
+        </div>
+      </article>
+    </div>
+  `;
+}
+
+/* Renderizador de barra deslizante de edad (4 a 17 años) */
+function renderAgeSliderSection() {
+  return `
+    <section class="section-block" id="edad" aria-label="Selector de edad">
+      <div class="container">
+        <h2 class="section-heading">¿Qué clase te toca?</h2>
+        <p class="lead">Mové la barra con tu edad y descubrí tu club y tu clase.</p>
+        <div class="edadbox revelar">
+          <div>
+            <label for="edadIn">Tengo…</label>
+            <div class="edadval"><span id="edadNum">${state.edadSeleccionada}</span> <small>años</small></div>
+            <input type="range" id="edadIn" class="edad-slider" min="4" max="17" value="${state.edadSeleccionada}" aria-label="Edad" />
+            <div class="marcas"><span>4</span><span>6</span><span>10</span><span>15</span><span>17</span></div>
+          </div>
+          <div class="resultado conq" id="resultado"></div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function triggerConfettiBurst(container) {
+  if (prefersReducedMotion() || !container) return;
+  const old = container.querySelector(".confetti-layer");
+  if (old) old.remove();
+
+  const layer = document.createElement("div");
+  layer.className = "confetti-layer";
+  layer.setAttribute("aria-hidden", "true");
+  const colors = ["#f4d58d", "#ffffff", "#38bdf8", "#fb7185", "#34d399"];
+
+  for (let i = 0; i < 16; i++) {
+    const piece = document.createElement("span");
+    piece.className = "confetti-piece";
+    piece.style.left = `${8 + Math.random() * 84}%`;
+    piece.style.background = colors[i % colors.length];
+    piece.style.animationDelay = `${Math.random() * 140}ms`;
+    piece.style.width = `${6 + Math.random() * 6}px`;
+    piece.style.height = `${8 + Math.random() * 7}px`;
+    layer.appendChild(piece);
+  }
+
+  container.appendChild(layer);
+  setTimeout(() => layer.remove(), 1100);
+}
+
+function bindAgeSlider({ animateInitial = false } = {}) {
+  const inp = document.getElementById("edadIn");
+  const out = document.getElementById("resultado");
+  const num = document.getElementById("edadNum");
+  if (!inp || !out || !num) return;
+
+  const mostrar = (withBurst = false) => {
+    const e = Number(inp.value);
+    state.edadSeleccionada = e;
+    num.textContent = String(e);
+
+    const c = CLASES_POR_EDAD[e];
+    let cls;
+    let html;
+
+    if (c) {
+      cls = c[0];
+      const badgeText = "¡Tu clase!";
+      html = `
+        <img src="${esc(c[3])}" alt="${esc(c[1])}" />
+        <div class="resultado-txt">
+          <span class="resultado-insignia">${esc(badgeText)}</span>
+          <div style="font-size:0.78rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;opacity:0.88;margin-top:4px">${esc(c[1])}</div>
+          <h3>Clase ${esc(c[2])}</h3>
+          <p>¡Te esperamos los sábados de 16:00 a 18:00!</p>
+        </div>
+      `;
+    } else if (e < 6) {
+      cls = "otro";
+      html = `
+        <div class="emoji">🐣</div>
+        <div class="resultado-txt">
+          <span class="resultado-insignia">En familia</span>
+          <div style="font-size:0.78rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;opacity:0.88;margin-top:4px">Menores de 6 años</div>
+          <h3>¡Vení en familia!</h3>
+          <p>A los 6 ya podés entrar a Aventureros. Mientras tanto, vení a compartir en familia y conocernos.</p>
+        </div>
+      `;
+    } else {
+      cls = "otro";
+      html = `
+        <div class="emoji">🧭</div>
+        <div class="resultado-txt">
+          <span class="resultado-insignia">Liderazgo y Guías Mayores</span>
+          <div style="font-size:0.78rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;opacity:0.88;margin-top:4px">16 años o más</div>
+          <h3>Líderes en formación y Guías Mayores</h3>
+          <p>Sumate como líder en formación y acompañá a los más chicos. Preguntá por el programa de Guías Mayores.</p>
+        </div>
+      `;
+    }
+
+    out.className = `resultado ${cls}`;
+    out.innerHTML = html;
+
+    if (!prefersReducedMotion()) {
+      out.classList.remove("pop");
+      void out.offsetWidth;
+      out.classList.add("pop");
+      if (withBurst) triggerConfettiBurst(out);
+    }
+  };
+
+  inp.addEventListener("input", () => mostrar(true));
+  mostrar(animateInitial);
+}
+
+function bindFlipCards() {
+  mainEl.querySelectorAll(".flip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      btn.classList.toggle("on");
+    });
+  });
+}
+
 /* 1. INICIO */
 async function renderInicio() {
   const aviso = (state.ajustes?.aviso || "").trim();
   const horario = (state.ajustes?.horario || "").trim() || "Sábados de 16:00 a 18:00";
+  const avRedes = buildSocialButtonsHtml("aventureros");
+  const cqRedes = buildSocialButtonsHtml("conquistadores");
 
   mainEl.innerHTML = `
-    <div class="container">
-      ${aviso ? `<div class="notice notice-aviso" style="margin-bottom:18px" role="status">${esc(aviso)}</div>` : ""}
+    <div class="camp-banner" id="campBanner">
+      <canvas id="chispas" aria-hidden="true"></canvas>
+      <div class="halcon vino" id="hVino" aria-hidden="true"><div class="giro"><div class="ave"></div></div></div>
+      <div class="halcon amarillo" id="hAmarillo" aria-hidden="true"><div class="giro"><div class="ave"></div></div></div>
 
-      <section class="hero" aria-label="Bienvenida">
-        <div class="hero-badge">IASD Lambaré · Paraguay</div>
-        <h1>¡Vení a volar con Halcones del Rey!</h1>
-        <p>Un espacio de amistad, aventura, fe y servicio para chicos y chicas de 6 a 15 años, con la confianza de las familias. Reuniones: <strong>${esc(horario)}</strong>.</p>
-        ${buildActionButtons({ incluirSumateLink: true })}
-        <div class="countdown-box" id="countdownBox"></div>
-      </section>
+      <div class="container camp-content">
+        <a class="volver-top" href="/">← Volver al inicio</a>
 
-      <section class="section-gap grid-2" aria-label="Nuestros clubes">
-        <article class="card club-card club-card-av">
-          <span class="ages-tag ages-tag-av">6 a 9 años</span>
-          <h2>Club de Aventureros</h2>
-          <p>Descubrí, jugá y aprendé junto a Jesús en un club pensado para los más chicos.</p>
-          <a class="btn btn-ghost btn-sm" href="#/clubes">Conocé Aventureros</a>
-        </article>
-        <article class="card club-card club-card-cq">
-          <span class="ages-tag ages-tag-cq">10 a 15 años</span>
-          <h2>Club de Conquistadores</h2>
-          <p>Viví desafíos al aire libre, amistad verdadera y servicio en tu generación.</p>
-          <a class="btn btn-ghost btn-sm" href="#/clubes">Conocé Conquistadores</a>
-        </article>
-      </section>
+        <div class="hero-camp">
+          <div class="sello" id="sello">
+            <img id="logoClub" src="${esc(CLUB_LOGO)}" alt="Club Halcones del Rey" />
+          </div>
+
+          <div class="hero-txt">
+            <div class="kicker">Iglesia Adventista de Lambaré</div>
+            <h1>Club Halcones del Rey</h1>
+            <p class="bienvenida">Aventureros y Conquistadores: un lugar para crecer, hacer amigos, aprender cosas nuevas al aire libre y conocer a Jesús de cerca.</p>
+            <p class="reunion">🕓 Nos reunimos: <b>${esc(horario)}</b></p>
+
+            <div class="cuenta" id="cuenta"></div>
+
+            ${buildActionButtons({ incluirUnirteLink: true, enPortada: true })}
+          </div>
+        </div>
+
+        ${aviso ? `<div class="notice notice-aviso" style="margin-top:20px" role="status">${esc(aviso)}</div>` : ""}
+      </div>
     </div>
+
+    <section class="section-block" aria-label="¿Qué es el club?">
+      <div class="container">
+        <h2 class="section-heading">¿Qué es el club?</h2>
+        <p class="lead">Es un ministerio de la Iglesia Adventista para niños y adolescentes, abierto a chicos de la iglesia y de la comunidad. Se reúne todos los sábados de 16:00 a 18:00 y trabaja el desarrollo completo de cada chico:</p>
+        <div class="pilares revelar">
+          ${PILARES.map(
+            (p) => `
+              <div class="pilar">
+                <span class="pilar-ico" aria-hidden="true">${p.ico}</span>
+                <b>${esc(p.titulo)}</b>
+                <p>${esc(p.texto)}</p>
+              </div>
+            `
+          ).join("")}
+        </div>
+      </div>
+    </section>
+
+    ${waveDividerHtml("#f1ece0")}
+
+    <section class="section-block" id="clubes" aria-label="Dos clubes, según la edad">
+      <div class="container">
+        <h2 class="section-heading">Dos clubes, según la edad</h2>
+        <p class="lead">Halcones del Rey reúne a los más chicos en Aventureros y a los más grandes en Conquistadores.</p>
+        ${renderClubCardsGrid()}
+      </div>
+    </section>
+
+    ${waveDividerHtml("#e8eff7", true)}
+
+    ${renderAgeSliderSection()}
+
+    ${waveDividerHtml("#f1ece0")}
+
+    <section class="section-block" id="que-hacemos" aria-label="¿Qué hacemos?">
+      <div class="container">
+        <h2 class="section-heading">¿Qué hacemos?</h2>
+        <p class="lead">Algunas de las actividades del año. Tocá cada tarjeta para conocerla.</p>
+        <div class="flips revelar">
+          ${ACTIVIDADES.map(
+            (act) => `
+              <button class="flip" type="button" aria-label="${esc(`${act.titulo}: ${act.dorso}`)}">
+                <div class="in">
+                  <div class="cara frente">
+                    <span aria-hidden="true">${act.ico}</span>
+                    <b>${esc(act.titulo)}</b>
+                    <i>Tocá para ver</i>
+                  </div>
+                  <div class="cara dorso">${esc(act.dorso)}</div>
+                </div>
+              </button>
+            `
+          ).join("")}
+        </div>
+      </div>
+    </section>
+
+    ${waveDividerHtml("#e8eff7", true)}
+
+    <section class="section-block" id="unirte" aria-label="¿Cómo me uno?">
+      <div class="container">
+        <h2 class="section-heading">¿Cómo me uno?</h2>
+        <p class="lead">No hace falta ser miembro de la iglesia: cualquier chico o chica de la edad puede sumarse.</p>
+        <div class="pasos revelar">
+          <div class="paso">
+            <b>Vení a conocernos</b>
+            <p>Vení un sábado de 16:00 a 18:00 a la iglesia y preguntá por la directiva del club.</p>
+          </div>
+          <div class="paso">
+            <b>Completá la inscripción</b>
+            <p>Con los datos del chico y la autorización de mamá, papá o encargado.</p>
+          </div>
+          <div class="paso">
+            <b>¡A la aventura!</b>
+            <p>Empezás a participar de las reuniones y actividades con tu unidad.</p>
+          </div>
+        </div>
+        <p class="lead" style="margin-bottom:10px">Reuniones del club:</p>
+        <div class="horarios">
+          <span>🕓 <b>${esc(horario)}</b></span>
+        </div>
+        ${buildActionButtons({ incluirMasRecursos: true })}
+      </div>
+    </section>
+
+    ${waveDividerHtml("#f1ece0")}
+
+    <section class="section-block" id="redes" aria-label="Seguinos en redes">
+      <div class="container">
+        <h2 class="section-heading">Seguinos en redes</h2>
+        <p class="lead">Cada club tiene sus propias redes, con fotos, videos y novedades de sus actividades.</p>
+        <div class="seguinos revelar">
+          <div class="s">
+            <img src="${esc(AV_LOGO)}" alt="Logo Aventureros" />
+            <div>
+              <b>Aventureros Halcones del Rey</b>
+              <div class="redes">${avRedes || `<span style="color:var(--muted);font-size:0.9rem">Pronto disponible</span>`}</div>
+            </div>
+          </div>
+          <div class="s">
+            <img src="${esc(CQ_LOGO)}" alt="Logo Conquistadores" />
+            <div>
+              <b>Conquistadores Halcones del Rey</b>
+              <div class="redes">${cqRedes || `<span style="color:var(--muted);font-size:0.9rem">Pronto disponible</span>`}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   `;
 
   startCountdownLoop();
+  startCampamentoEffects();
+  bindAgeSlider({ animateInitial: false });
+  bindFlipCards();
+  setupRevealObserver();
 }
 
 /* 2. LOS CLUBES */
 function renderClubes() {
-  const av = CLUB_DATA.aventureros;
-  const cq = CLUB_DATA.conquistadores;
-
   mainEl.innerHTML = `
     <div class="container">
       <div class="page-head">
+        <a class="btn btn-ghost btn-sm" href="#/" style="margin-bottom:12px">← Volver al inicio del club</a>
         <h1>Los clubes</h1>
-        <p>Conocé nuestras clases progresivas, ideales y cómo participamos según cada edad.</p>
+        <p>Aventureros y Conquistadores: conocé nuestras clases, ideales y cómo sumarte según tu edad.</p>
       </div>
 
-      <section class="card" style="margin-bottom:20px" aria-label="Buscador de clase por edad">
-        <h2 style="margin:0 0 8px;font-family:var(--font-display);font-size:1.25rem">¿Qué clase te toca?</h2>
-        <div class="finder-bar">
-          <label for="edadInput" style="font-weight:700">Tu edad:</label>
-          <input id="edadInput" type="number" min="0" max="99" placeholder="Ej. 11" />
-          <button id="buscarEdadBtn" type="button" class="btn btn-teal btn-sm">Buscar</button>
-          <div id="edadResultado" class="notice notice-info" style="margin:0;flex:1;min-width:220px">
-            Escribí una edad para ver la clase o cómo sumarte.
-          </div>
-        </div>
-      </section>
-
-      <div class="grid-2">
-        <article class="card club-card club-card-av">
-          <span class="ages-tag ages-tag-av">${esc(av.edades)}</span>
-          <h2>${esc(av.nombre)}</h2>
-          <div class="class-pills">
-            ${av.clases.map((c) => `<span class="class-pill">${c.edad} años · ${esc(c.nombre)}</span>`).join("")}
-          </div>
-          <div class="ideal-block">
-            <h3>Voto</h3>
-            <p>${esc(av.voto)}</p>
-          </div>
-          <div class="ideal-block">
-            <h3>Ley</h3>
-            <p>${esc(av.ley)}</p>
-          </div>
-        </article>
-
-        <article class="card club-card club-card-cq">
-          <span class="ages-tag ages-tag-cq">${esc(cq.edades)}</span>
-          <h2>${esc(cq.nombre)}</h2>
-          <div class="class-pills">
-            ${cq.clases.map((c) => `<span class="class-pill">${c.edad} años · ${esc(c.nombre)}</span>`).join("")}
-          </div>
-          <div class="ideal-block">
-            <h3>Voto</h3>
-            <p>${esc(cq.voto)}</p>
-          </div>
-          <div class="ideal-block">
-            <h3>Ley</h3>
-            <p>${esc(cq.ley)}</p>
-          </div>
-          <div class="ideal-block">
-            <h3>Lema</h3>
-            <p>${esc(cq.lema)}</p>
-          </div>
-          <div class="ideal-block">
-            <h3>Blanco</h3>
-            <p>${esc(cq.blanco)}</p>
-          </div>
-          <div class="ideal-block">
-            <h3>Objetivo</h3>
-            <p>${esc(cq.objetivo)}</p>
-          </div>
-        </article>
-      </div>
-
-      <section class="card section-gap" aria-label="Voto a la Biblia y otras edades">
-        <h2 style="margin:0 0 8px;font-family:var(--font-display);font-size:1.3rem">Voto de fidelidad a la Biblia (Aventureros y Conquistadores)</h2>
-        <p style="margin:0 0 14px;font-weight:600">«${esc(CLUB_DATA.votoBiblia)}»</p>
-        <div class="grid-2">
-          <div class="ideal-block">
-            <h3>Menores de 6 años</h3>
-            <p>Pueden venir en familia.</p>
-          </div>
-          <div class="ideal-block">
-            <h3>16 años o más</h3>
-            <p>Líderes en formación y Guías Mayores.</p>
-          </div>
-        </div>
-      </section>
+      ${renderClubCardsGrid()}
     </div>
+
+    ${waveDividerHtml("#e8eff7", true)}
+
+    ${renderAgeSliderSection()}
+
+    ${waveDividerHtml("#f1ece0")}
+
+    <section class="section-block" aria-label="¿Qué hacemos?">
+      <div class="container">
+        <h2 class="section-heading">¿Qué hacemos?</h2>
+        <p class="lead">Algunas de las actividades del año. Tocá cada tarjeta para conocerla.</p>
+        <div class="flips revelar">
+          ${ACTIVIDADES.map(
+            (act) => `
+              <button class="flip" type="button" aria-label="${esc(`${act.titulo}: ${act.dorso}`)}">
+                <div class="in">
+                  <div class="cara frente">
+                    <span aria-hidden="true">${act.ico}</span>
+                    <b>${esc(act.titulo)}</b>
+                    <i>Tocá para ver</i>
+                  </div>
+                  <div class="cara dorso">${esc(act.dorso)}</div>
+                </div>
+              </button>
+            `
+          ).join("")}
+        </div>
+      </div>
+    </section>
   `;
 
-  const edadInput = document.getElementById("edadInput");
-  const edadResultado = document.getElementById("edadResultado");
-
-  const resolverEdad = () => {
-    const val = edadInput.value.trim();
-    if (val === "") {
-      edadResultado.className = "notice notice-info";
-      edadResultado.textContent = "Escribí una edad para ver la clase o cómo sumarte.";
-      return;
-    }
-    const edad = Number(val);
-    if (!Number.isFinite(edad) || edad < 0) {
-      edadResultado.className = "notice notice-error";
-      edadResultado.textContent = "Ingresá una edad válida.";
-      return;
-    }
-    if (edad < 6) {
-      edadResultado.className = "notice notice-info";
-      edadResultado.textContent = "Menores de 6 años: pueden venir en familia.";
-      return;
-    }
-    const avMatch = av.clases.find((c) => c.edad === edad);
-    if (avMatch) {
-      edadResultado.className = "notice notice-aviso";
-      edadResultado.textContent = `Aventureros · Clase "${avMatch.nombre}" (${edad} años).`;
-      return;
-    }
-    const cqMatch = cq.clases.find((c) => c.edad === edad);
-    if (cqMatch) {
-      edadResultado.className = "notice notice-info";
-      edadResultado.textContent = `Conquistadores · Clase "${cqMatch.nombre}" (${edad} años).`;
-      return;
-    }
-    edadResultado.className = "notice notice-success";
-    edadResultado.textContent = "16 años o más: líderes en formación y Guías Mayores.";
-  };
-
-  document.getElementById("buscarEdadBtn").addEventListener("click", resolverEdad);
-  edadInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") resolverEdad();
-  });
+  bindAgeSlider({ animateInitial: false });
+  bindFlipCards();
+  setupRevealObserver();
 }
 
 /* 3. GALERÍA */
@@ -482,17 +1053,20 @@ async function cargarAlbumesGaleria({ reset = false } = {}) {
   state.galeriaHayMas = Boolean(res?.hayMas);
 }
 
-function renderAlbumCardsHtml(albumes) {
+function renderAlbumCardsHtml(albumes, startIndex = 0) {
   if (!albumes.length) {
     return `<div class="notice notice-info">No encontramos álbumes con esos filtros.</div>`;
   }
   return `
     <div class="grid-3">
       ${albumes
-        .map((a) => {
+        .map((a, i) => {
           const coverUrl = sanitizeUrl(a.portada);
+          const clubCls =
+            a.club === "aventureros" ? "badge-aven" : a.club === "conquistadores" ? "badge-conq" : "";
+          const delay = Math.min((startIndex + i) * 65, 520);
           return `
-            <a class="card album-card" href="#/album/${encodeURIComponent(a.id)}">
+            <a class="card album-card album-stagger" style="--stagger-delay:${delay}ms" href="#/album/${encodeURIComponent(a.id)}">
               <div class="album-cover">
                 ${
                   coverUrl
@@ -502,11 +1076,11 @@ function renderAlbumCardsHtml(albumes) {
               </div>
               <div class="album-body">
                 <div class="album-meta">
-                  ${a.club ? `<span class="badge">${esc(getClubLabel(a.club))}</span>` : ""}
+                  ${a.club ? `<span class="badge ${clubCls}">${esc(getClubLabel(a.club))}</span>` : ""}
                   ${a.categoria ? `<span class="badge">${esc(getCategoriaLabel(a.categoria))}</span>` : ""}
                   ${a.fecha ? `<span>${esc(formatFecha(a.fecha))}</span>` : ""}
                 </div>
-                <h2 style="margin:0;font-family:var(--font-display);font-size:1.2rem">${esc(a.titulo)}</h2>
+                <h2 style="margin:0;font-family:var(--font-display);font-size:1.2rem;color:var(--navy)">${esc(a.titulo)}</h2>
                 ${a.descripcion ? `<p style="margin:0;color:var(--muted);font-size:0.92rem">${esc(a.descripcion)}</p>` : ""}
                 <div class="album-meta" style="margin-top:auto;padding-top:6px">
                   <span>${Number(a.cantFotos || 0)} fotos</span>
@@ -527,7 +1101,7 @@ async function renderGaleria() {
     <div class="container">
       <div class="page-head">
         <h1>Galería</h1>
-        <p>Momentos, actividades y recuerdos de nuestros clubes.</p>
+        <p>Momentos, campamentos, especialidades y recuerdos de nuestros clubes.</p>
       </div>
 
       <div class="filters-bar">
@@ -563,21 +1137,22 @@ async function renderGaleria() {
   const listaEl = document.getElementById("galeriaLista");
   const masWrap = document.getElementById("galeriaMasWrap");
 
-  const pintarLista = () => {
-    listaEl.innerHTML = renderAlbumCardsHtml(state.galeriaAlbumes);
+  const pintarLista = (startIdx = 0) => {
+    listaEl.innerHTML = renderAlbumCardsHtml(state.galeriaAlbumes, startIdx);
     masWrap.innerHTML = state.galeriaHayMas
-      ? `<button id="verMasBtn" type="button" class="btn btn-teal">Ver más</button>`
+      ? `<button id="verMasBtn" type="button" class="btn btn-navy">Ver más</button>`
       : "";
 
     const verMasBtn = document.getElementById("verMasBtn");
     if (verMasBtn) {
       verMasBtn.addEventListener("click", async () => {
+        const prevCount = state.galeriaAlbumes.length;
         verMasBtn.disabled = true;
         verMasBtn.textContent = "Cargando…";
         try {
           state.galeriaPagina += 1;
           await cargarAlbumesGaleria({ reset: false });
-          pintarLista();
+          pintarLista(prevCount);
         } catch (e) {
           showToast(e?.message || "No se pudieron cargar más álbumes.");
           verMasBtn.disabled = false;
@@ -589,7 +1164,7 @@ async function renderGaleria() {
 
   try {
     await cargarAlbumesGaleria({ reset: true });
-    pintarLista();
+    pintarLista(0);
   } catch (e) {
     listaEl.innerHTML = `<div class="notice notice-error">${esc(e?.message || "Error al cargar la galería.")}</div>`;
   }
@@ -601,7 +1176,7 @@ async function renderGaleria() {
       listaEl.innerHTML = `<div class="notice notice-info">Cargando álbumes…</div>`;
       try {
         await cargarAlbumesGaleria({ reset: true });
-        pintarLista();
+        pintarLista(0);
       } catch (e) {
         listaEl.innerHTML = `<div class="notice notice-error">${esc(e?.message || "Error al filtrar.")}</div>`;
       }
@@ -615,7 +1190,7 @@ async function renderGaleria() {
       listaEl.innerHTML = `<div class="notice notice-info">Cargando álbumes…</div>`;
       try {
         await cargarAlbumesGaleria({ reset: true });
-        pintarLista();
+        pintarLista(0);
       } catch (e) {
         listaEl.innerHTML = `<div class="notice notice-error">${esc(e?.message || "Error al filtrar.")}</div>`;
       }
@@ -650,13 +1225,13 @@ function ensureLightboxDom() {
   lb.innerHTML = `
     <div class="lightbox-top">
       <span id="lbCounter" style="font-weight:700"></span>
-      <button id="lbClose" type="button" class="btn btn-ghost btn-sm" style="color:#13222b">Cerrar</button>
+      <button id="lbClose" type="button" class="btn btn-ghost btn-sm" style="color:#1b1f2a">Cerrar</button>
     </div>
     <div class="lightbox-stage" id="lbStage"></div>
     <div class="lightbox-bottom">
-      <button id="lbPrev" type="button" class="btn btn-ghost btn-sm" style="color:#13222b">Anterior</button>
+      <button id="lbPrev" type="button" class="btn btn-ghost btn-sm" style="color:#1b1f2a">Anterior</button>
       <p class="lightbox-caption" id="lbCaption"></p>
-      <button id="lbNext" type="button" class="btn btn-ghost btn-sm" style="color:#13222b">Siguiente</button>
+      <button id="lbNext" type="button" class="btn btn-ghost btn-sm" style="color:#1b1f2a">Siguiente</button>
     </div>
   `;
   document.body.appendChild(lb);
@@ -678,19 +1253,27 @@ function ensureLightboxDom() {
   document.getElementById("lbPrev").addEventListener("click", () => stepLb(-1));
   document.getElementById("lbNext").addEventListener("click", () => stepLb(1));
 
-  lb.addEventListener("touchstart", (e) => {
-    if (e.touches.length === 1) {
-      state.lightbox.touchStartX = e.touches[0].clientX;
-    }
-  }, { passive: true });
+  lb.addEventListener(
+    "touchstart",
+    (e) => {
+      if (e.touches.length === 1) {
+        state.lightbox.touchStartX = e.touches[0].clientX;
+      }
+    },
+    { passive: true }
+  );
 
-  lb.addEventListener("touchend", (e) => {
-    const endX = e.changedTouches?.[0]?.clientX ?? state.lightbox.touchStartX;
-    const dx = endX - state.lightbox.touchStartX;
-    if (Math.abs(dx) > 48) {
-      stepLb(dx < 0 ? 1 : -1);
-    }
-  }, { passive: true });
+  lb.addEventListener(
+    "touchend",
+    (e) => {
+      const endX = e.changedTouches?.[0]?.clientX ?? state.lightbox.touchStartX;
+      const dx = endX - state.lightbox.touchStartX;
+      if (Math.abs(dx) > 48) {
+        stepLb(dx < 0 ? 1 : -1);
+      }
+    },
+    { passive: true }
+  );
 
   document.addEventListener("keydown", (e) => {
     if (lb.hidden) return;
@@ -701,7 +1284,6 @@ function ensureLightboxDom() {
 }
 
 function renderLightboxSlide() {
-  const lb = document.getElementById("lightbox");
   const stage = document.getElementById("lbStage");
   const counter = document.getElementById("lbCounter");
   const caption = document.getElementById("lbCaption");
@@ -727,7 +1309,7 @@ function renderLightboxSlide() {
       stage.appendChild(player);
     } else if (medio.url) {
       const link = document.createElement("a");
-      link.className = "btn btn-primary";
+      link.className = "btn btn-oro";
       link.href = sanitizeUrl(medio.url);
       link.target = "_blank";
       link.rel = "noopener noreferrer";
@@ -751,7 +1333,7 @@ async function renderAlbum(id) {
   ensureLightboxDom();
   mainEl.innerHTML = `
     <div class="container">
-      <div style="margin-bottom:14px"><a class="btn btn-ghost btn-sm" href="#/galeria">← Volver a la galería</a></div>
+      <div style="padding-top:20px;margin-bottom:14px"><a class="btn btn-ghost btn-sm" href="#/galeria">← Volver a la galería</a></div>
       <div class="notice notice-info">Cargando álbum…</div>
     </div>
   `;
@@ -764,7 +1346,7 @@ async function renderAlbum(id) {
     if (!album) {
       mainEl.innerHTML = `
         <div class="container">
-          <div style="margin-bottom:14px"><a class="btn btn-ghost btn-sm" href="#/galeria">← Volver a la galería</a></div>
+          <div style="padding-top:20px;margin-bottom:14px"><a class="btn btn-ghost btn-sm" href="#/galeria">← Volver a la galería</a></div>
           <div class="notice notice-error">No encontramos este álbum.</div>
         </div>
       `;
@@ -773,8 +1355,8 @@ async function renderAlbum(id) {
 
     mainEl.innerHTML = `
       <div class="container">
-        <div style="margin-bottom:14px"><a class="btn btn-ghost btn-sm" href="#/galeria">← Volver a la galería</a></div>
-        <div class="page-head">
+        <div style="padding-top:20px;margin-bottom:14px"><a class="btn btn-ghost btn-sm" href="#/galeria">← Volver a la galería</a></div>
+        <div class="page-head" style="padding-top:4px">
           <div class="album-meta" style="margin-bottom:8px">
             ${album.club ? `<span class="badge">${esc(getClubLabel(album.club))}</span>` : ""}
             ${album.categoria ? `<span class="badge">${esc(getCategoriaLabel(album.categoria))}</span>` : ""}
@@ -797,7 +1379,6 @@ async function renderAlbum(id) {
                         </button>
                       `;
                     }
-                    // Video (youtube o facebook)
                     const isFb = m.tipo === "facebook" || m.miniatura === null;
                     const thumb = !isFb ? sanitizeUrl(m.miniatura) : "";
                     return `
@@ -830,7 +1411,7 @@ async function renderAlbum(id) {
   } catch (e) {
     mainEl.innerHTML = `
       <div class="container">
-        <div style="margin-bottom:14px"><a class="btn btn-ghost btn-sm" href="#/galeria">← Volver a la galería</a></div>
+        <div style="padding-top:20px;margin-bottom:14px"><a class="btn btn-ghost btn-sm" href="#/galeria">← Volver a la galería</a></div>
         <div class="notice notice-error">${esc(e?.message || "No se pudo cargar el álbum.")}</div>
       </div>
     `;
@@ -844,70 +1425,80 @@ function renderSumate() {
   mainEl.innerHTML = `
     <div class="container">
       <div class="page-head">
-        <h1>Sumate</h1>
-        <p>¡Vení a conocer el club! Así podés empezar a participar en Lambaré.</p>
+        <h1>¿Cómo me uno?</h1>
+        <p>No hace falta ser miembro de la iglesia: cualquier chico o chica de la edad puede sumarse.</p>
       </div>
 
-      <div class="grid-3">
-        <article class="card">
-          <span class="ages-tag ages-tag-av">Paso 1</span>
-          <h2 style="margin:0 0 6px;font-family:var(--font-display);font-size:1.25rem">Escribinos o acercate</h2>
-          <p style="margin:0;color:var(--muted)">Consultá por WhatsApp o vení directamente el sábado en el horario del club: <strong>${esc(horario)}</strong>.</p>
-        </article>
-        <article class="card">
-          <span class="ages-tag ages-tag-cq">Paso 2</span>
-          <h2 style="margin:0 0 6px;font-family:var(--font-display);font-size:1.25rem">Conversá con la familia</h2>
-          <p style="margin:0;color:var(--muted)">Los chicos de 6 a 15 años se suman con el acompañamiento de su familia. Los menores de 6 años pueden venir en familia, y desde los 16 años pueden participar como líderes en formación y Guías Mayores.</p>
-        </article>
-        <article class="card">
-          <span class="ages-tag ages-tag-av">Paso 3</span>
-          <h2 style="margin:0 0 6px;font-family:var(--font-display);font-size:1.25rem">Empezá tu clase</h2>
-          <p style="margin:0;color:var(--muted)">Vas a compartir actividades, juegos, aprendizajes y amistad en tu clase según tu edad.</p>
-        </article>
+      <div class="pasos revelar">
+        <div class="paso">
+          <b>Vení a conocernos</b>
+          <p>Vení un sábado de 16:00 a 18:00 a la iglesia y preguntá por la directiva del club.</p>
+        </div>
+        <div class="paso">
+          <b>Completá la inscripción</b>
+          <p>Con los datos del chico y la autorización de mamá, papá o encargado.</p>
+        </div>
+        <div class="paso">
+          <b>¡A la aventura!</b>
+          <p>Empezás a participar de las reuniones y actividades con tu unidad.</p>
+        </div>
       </div>
 
-      <div class="card section-gap">
-        <h2 style="margin:0 0 12px;font-family:var(--font-display);font-size:1.25rem">Contacto y ubicación</h2>
-        ${buildActionButtons()}
+      <p class="lead" style="margin-bottom:10px">Reuniones del club:</p>
+      <div class="horarios">
+        <span>🕓 <b>${esc(horario)}</b></span>
+      </div>
+
+      ${buildActionButtons({ incluirMasRecursos: true })}
+
+      <div class="grid-2 section-gap revelar">
+        <div class="card">
+          <h2 style="margin:0 0 6px;font-family:var(--font-display);font-size:1.2rem;color:var(--navy)">Menores de 6 años</h2>
+          <p style="margin:0;color:var(--muted)">Pueden venir en familia para conocer el club y acompañar.</p>
+        </div>
+        <div class="card">
+          <h2 style="margin:0 0 6px;font-family:var(--font-display);font-size:1.2rem;color:var(--navy)">16 años o más</h2>
+          <p style="margin:0;color:var(--muted)">Líderes en formación y Guías Mayores.</p>
+        </div>
       </div>
     </div>
   `;
+
+  setupRevealObserver();
 }
 
 /* 6. REDES */
 function renderRedes() {
-  const items = [
-    { label: "Facebook · Aventureros", url: sanitizeUrl(state.ajustes?.facebook_aventureros) },
-    { label: "Instagram · Aventureros", url: sanitizeUrl(state.ajustes?.instagram_aventureros) },
-    { label: "Facebook · Conquistadores", url: sanitizeUrl(state.ajustes?.facebook_conquistadores) },
-    { label: "Instagram · Conquistadores", url: sanitizeUrl(state.ajustes?.instagram_conquistadores) },
-  ].filter((x) => x.url);
+  const avRedes = buildSocialButtonsHtml("aventureros");
+  const cqRedes = buildSocialButtonsHtml("conquistadores");
 
   mainEl.innerHTML = `
     <div class="container">
       <div class="page-head">
-        <h1>Redes</h1>
-        <p>Seguí las novedades y publicaciones de nuestros clubes.</p>
+        <h1>Seguinos en redes</h1>
+        <p>Cada club tiene sus propias redes, con fotos, videos y novedades de sus actividades.</p>
       </div>
 
-      ${
-        items.length
-          ? `<div class="social-grid">
-              ${items
-                .map(
-                  (it) => `
-                    <a class="card" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-                      <strong style="font-family:var(--font-display);font-size:1.15rem">${esc(it.label)}</strong>
-                      <span class="btn btn-teal btn-sm">Abrir</span>
-                    </a>
-                  `
-                )
-                .join("")}
-            </div>`
-          : `<div class="notice notice-info">Todavía no hay redes configuradas.</div>`
-      }
+      <div class="seguinos revelar">
+        <div class="s">
+          <img src="${esc(AV_LOGO)}" alt="Logo Aventureros" />
+          <div>
+            <b>Aventureros Halcones del Rey</b>
+            <div class="redes">${avRedes || `<span style="color:var(--muted);font-size:0.9rem">Sin enlaces configurados todavía.</span>`}</div>
+          </div>
+        </div>
+        <div class="s">
+          <img src="${esc(CQ_LOGO)}" alt="Logo Conquistadores" />
+          <div>
+            <b>Conquistadores Halcones del Rey</b>
+            <div class="redes">${cqRedes || `<span style="color:var(--muted);font-size:0.9rem">Sin enlaces configurados todavía.</span>`}</div>
+          </div>
+        </div>
+      </div>
     </div>
   `;
+
+  setupRevealObserver();
 }
 
 /* 7. PANEL (#/panel) */
@@ -1001,7 +1592,7 @@ function renderLoginPanel() {
           <input id="loginClave" type="password" required autocomplete="current-password" />
         </div>
         <div id="loginMsg"></div>
-        <button id="loginSubmit" type="submit" class="btn btn-teal">Entrar</button>
+        <button id="loginSubmit" type="submit" class="btn btn-navy">Entrar</button>
         <button id="forgotBtn" type="button" class="btn btn-ghost btn-sm">Olvidé mi contraseña</button>
       </form>
     </div>
@@ -1058,7 +1649,7 @@ function renderPasswordSetupPanel() {
           <input id="newPass2" type="password" minlength="8" required autocomplete="new-password" />
         </div>
         <div id="passMsg"></div>
-        <button type="submit" class="btn btn-teal">Guardar contraseña</button>
+        <button type="submit" class="btn btn-navy">Guardar contraseña</button>
       </form>
     </div>
   `;
@@ -1099,8 +1690,8 @@ async function renderMisAlbumes() {
   const container = document.getElementById("panelContent");
   container.innerHTML = `
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px">
-      <h2 style="margin:0;font-family:var(--font-display);font-size:1.35rem">Álbumes</h2>
-      <button id="nuevoAlbumBtn" type="button" class="btn btn-primary btn-sm">Nuevo álbum</button>
+      <h2 style="margin:0;font-family:var(--font-display);font-size:1.35rem;color:var(--navy)">Álbumes</h2>
+      <button id="nuevoAlbumBtn" type="button" class="btn btn-oro btn-sm">Nuevo álbum</button>
     </div>
     <div id="nuevoAlbumBox" style="margin-bottom:18px"></div>
     <div id="misAlbumesLista"><div class="notice notice-info">Cargando álbumes…</div></div>
@@ -1142,7 +1733,7 @@ async function renderMisAlbumes() {
           </select>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button type="submit" class="btn btn-teal btn-sm">Crear y editar</button>
+          <button type="submit" class="btn btn-navy btn-sm">Crear y editar</button>
           <button type="button" id="cancelCreateAlbum" class="btn btn-ghost btn-sm">Cancelar</button>
         </div>
       </form>
@@ -1215,7 +1806,7 @@ async function renderMisAlbumes() {
                   ${
                     editable
                       ? `<div style="margin-top:auto;padding-top:8px;display:flex;gap:8px;flex-wrap:wrap">
-                          <button type="button" class="btn btn-teal btn-sm" data-edit-album="${esc(a.id)}">Editar</button>
+                          <button type="button" class="btn btn-navy btn-sm" data-edit-album="${esc(a.id)}">Editar</button>
                           <a class="btn btn-ghost btn-sm" href="#/album/${encodeURIComponent(a.id)}">Ver</a>
                         </div>`
                       : `<a class="btn btn-ghost btn-sm" style="margin-top:auto" href="#/album/${encodeURIComponent(a.id)}">Ver</a>`
@@ -1300,8 +1891,8 @@ async function renderEditarAlbum(albumId) {
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:10px">
-          <button type="submit" class="btn btn-teal btn-sm">Guardar cambios</button>
-          <button type="button" id="togglePublishBtn" class="btn btn-primary btn-sm">${album.publicado ? "Pasar a borrador" : "Publicar"}</button>
+          <button type="submit" class="btn btn-navy btn-sm">Guardar cambios</button>
+          <button type="button" id="togglePublishBtn" class="btn btn-oro btn-sm">${album.publicado ? "Pasar a borrador" : "Publicar"}</button>
           <button type="button" id="deleteAlbumBtn" class="btn btn-danger btn-sm">Borrar álbum</button>
         </div>
       </form>
@@ -1331,7 +1922,7 @@ async function renderEditarAlbum(albumId) {
           <input id="videoDescInput" type="text" />
         </div>
         <div>
-          <button id="addVideoBtn" type="button" class="btn btn-teal btn-sm">Agregar video al álbum</button>
+          <button id="addVideoBtn" type="button" class="btn btn-navy btn-sm">Agregar video al álbum</button>
         </div>
       </div>
 
@@ -1396,7 +1987,6 @@ async function renderEditarAlbum(albumId) {
       }
     });
 
-    // Subir fotos
     const photoInput = document.getElementById("photoInput");
     const progBox = document.getElementById("uploadProgressBox");
     const progText = document.getElementById("uploadProgressText");
@@ -1437,7 +2027,6 @@ async function renderEditarAlbum(albumId) {
       }
     });
 
-    // Agregar video con vista previa analizarVideo
     const videoUrlInput = document.getElementById("videoUrlInput");
     const videoPreviewBox = document.getElementById("videoPreviewBox");
 
@@ -1486,7 +2075,6 @@ async function renderEditarAlbum(albumId) {
       }
     });
 
-    // Lista de medios: reordenar arrastrando, portada, borrar
     const listEl = document.getElementById("mediaEditList");
     let draggedId = null;
 
@@ -1630,7 +2218,7 @@ async function renderPanelUsuarios() {
           </select>
         </div>
       </div>
-      <div><button type="submit" class="btn btn-teal btn-sm">Invitar</button></div>
+      <div><button type="submit" class="btn btn-navy btn-sm">Invitar</button></div>
     </form>
     <div id="usuariosLista"><div class="notice notice-info">Cargando usuarios…</div></div>
   `;
@@ -1736,7 +2324,7 @@ function renderPanelAjustes() {
             : `<div class="field"><label for="aj_${key}">${esc(label)}</label><input id="aj_${key}" name="${key}" type="text" value="${esc(s[key] || "")}" /></div>`
         )
         .join("")}
-      <div><button type="submit" class="btn btn-teal">Guardar ajustes</button></div>
+      <div><button type="submit" class="btn btn-navy">Guardar ajustes</button></div>
     </form>
   `;
 
@@ -1757,6 +2345,8 @@ function renderPanelAjustes() {
 
 /* Inicialización */
 async function init() {
+  installLogoFallbacks();
+
   try {
     const aj = await api.leerAjustes();
     if (aj && typeof aj === "object") {
@@ -1777,13 +2367,11 @@ async function init() {
       const antes = state.sesion?.id || null;
       state.sesion = usuario || null;
       if (evento === "INVITADO" || evento === "PASSWORD_RECOVERY") {
-        // Viene del enlace del correo: llevarlo a elegir contraseña
         state.eventoSesion = evento;
         if (parseRoute().name === "panel") renderPanel();
         else window.location.hash = "#/panel";
         return;
       }
-      // Renovaciones de sesión (TOKEN_REFRESHED, etc.) no deben borrar lo que se está editando
       const cambioUsuario = antes !== (state.sesion?.id || null);
       if (cambioUsuario && parseRoute().name === "panel") renderPanel();
     });
